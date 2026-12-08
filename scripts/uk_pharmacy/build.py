@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = '20261208a'
+VER = "20261208b"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -168,7 +168,7 @@ ORG = {"@type": "EducationalOrganization", "@id": ORIGIN + "/#org", "name": "영
        "url": ORIGIN + "/", "telephone": "+82-2-393-1030", "foundingDate": "2010",
        "address": {"@type": "PostalAddress", "streetAddress": "신촌로 127, 신촌르메이르타운 3차 307호", "addressLocality": "서대문구", "addressRegion": "서울특별시", "addressCountry": "KR"},
        "sameAs": ["https://blog.naver.com/pedu2", "https://www.ukcentre.co.kr/"]}
-AUTHOR = {"@type": "Person", "name": "이정민", "jobTitle": "지사장", "worksFor": {"@id": ORIGIN + "/#org"},
+AUTHOR = {"@type": "Person", "name": "이정민", "jobTitle": "영국유학센터 신촌점 대표", "worksFor": {"@id": ORIGIN + "/#org"},
           "description": "2001년부터 영국유학 상담. 영국문화원 공인 영국유학 전문 상담사(UK Certified Education Counsellor).",
           "knowsAbout": ["영국 약대 진학", "영국 파운데이션", "영국 학생비자"], "url": ORIGIN + "/team/"}
 
@@ -186,8 +186,8 @@ def faq_html(faqs, hid='faq'):
 
 def author_box():
     return f'''<aside class="author-box" aria-label="작성자와 자료 기준">
-<img src="/assets/home/team-jeongmin.jpg" alt="이정민 지사장" width="88" height="106" loading="lazy" decoding="async">
-<div><p class="author-name">작성 <strong>이정민 지사장</strong> · 영국유학센터 신촌점</p>
+<img src="/assets/home/team-jeongmin.jpg" alt="영국유학센터 신촌점 대표 이정민" width="88" height="106" loading="lazy" decoding="async">
+<div><p class="author-name">작성 <strong>영국유학센터 신촌점 대표 이정민</strong></p>
 <p>2001년부터 영국유학을 담당해 온 영국문화원 공인 영국유학 전문 상담사입니다. 약대·의대 파운데이션 진학과 학생비자를 주로 맡고 있습니다. <a href="/team/">상담팀 소개</a></p>
 <p class="meta">자료 기준일 {UPDATED_KO} · 각 대학·파운데이션 운영기관(Kaplan, INTO, CEG, Study Group 등) 안내 자료를 신촌점이 정리 · 입학 조건과 학비는 바뀔 수 있어 지원 전 최신 자료로 다시 확인합니다.</p></div>
 </aside>'''
@@ -269,7 +269,7 @@ def build_hub():
 <p class="hero-sub">국내 약대 입시의 현실과, 영국 약대 파운데이션 {len(P)}곳을 한국 학생 기준으로 비교했습니다.</p>
 <div class="answer-box" id="answer"><p class="answer-label">짧은 답</p><p>{e(answer)}</p></div>
 <div class="hero-cta"><a class="button primary" href="#diagnosis">내 성적으로 확인하기</a><a class="button secondary" href="#compare">19곳 비교표 보기</a></div>
-<p class="hero-note">자료 기준일 {UPDATED_KO} · 작성 이정민 지사장(영국문화원 공인 카운슬러) · 학비는 1파운드=1,800원 가정</p>
+<p class="hero-note">자료 기준일 {UPDATED_KO} · 작성 영국유학센터 신촌점 대표(영국문화원 공인 카운슬러) · 학비는 1파운드=1,800원 가정</p>
 </div></section>
 
 <section class="section" id="reality" aria-labelledby="reality-title"><div class="container narrow">
@@ -395,7 +395,7 @@ def build_hub():
 <section class="section" id="consult" aria-labelledby="consult-title"><div class="container narrow">
 {author_box()}
 <div class="consult-box"><h2 id="consult-title">내 조건에 맞는 학교를 함께 좁혀 드립니다</h2>
-<p>자가진단 결과를 카카오톡으로 보내주시면 이정민 지사장이 직접 확인해, 추천 학교·비용·일정을 정리한 맞춤 안내를 드립니다. 지원부터 학생비자(<a href="https://ukvisa.kr" target="_blank" rel="noopener noreferrer">ukvisa.kr</a> 무료 대행), 출국 전 예습까지 함께합니다.</p>
+<p>자가진단 결과를 카카오톡으로 보내주시면 신촌점 대표가 직접 확인해, 추천 학교·비용·일정을 정리한 맞춤 안내를 드립니다. 지원부터 학생비자(<a href="https://ukvisa.kr" target="_blank" rel="noopener noreferrer">ukvisa.kr</a> 무료 대행), 출국 전 예습까지 함께합니다.</p>
 <div class="hero-cta"><a class="button primary" href="#diagnosis">자가진단 먼저 하기</a><a class="button secondary" href="{KAKAO}" target="_blank" rel="noopener noreferrer">카카오톡으로 바로 문의</a></div></div>
 </div></section>
 '''
