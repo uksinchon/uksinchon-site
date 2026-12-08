@@ -152,8 +152,8 @@
     var f = new FormData(form), s = { stage: f.get('stage') };
     var g = num(f.get('naesin')); s.approx = f.get('scale') === '5' && g != null;
     s.g5 = g; s.g = s.approx ? g5to9(g) : g; s.raw = num(f.get('raw')); s.sn = num(f.get('suneung')); s.ged = num(f.get('ged'));
-    s.ielts = num(f.get('ielts')); s.chem = !!f.get('chem'); s.bio = !!f.get('bio'); s.goal = f.get('goal'); s.intake = f.get('intake'); s.budget = num(f.get('budget'));
-    s.scale = f.get('scale'); s.ucl = !!f.get('ucl');
+    s.ielts = f.get('ielts_has') === 'yes' ? num(f.get('ielts')) : null; s.chem = !!f.get('chem'); s.bio = !!f.get('bio'); s.goal = f.get('goal'); s.intake = f.get('intake'); s.budget = num(f.get('budget'));
+    s.scale = f.get('scale'); s.ucl = s.stage === 'g3' && !!f.get('ucl');
     s.rawChem = s.ucl ? num(f.get('raw_chem')) : null; s.rawBio = s.ucl ? num(f.get('raw_bio')) : null; s.rawMath = s.ucl ? num(f.get('raw_math')) : null;
     if (!s.ucl) s.raw = null;
     s.rawLast = null; if (s.ucl && form.dataset.rawLast) { try { s.rawLast = JSON.parse(form.dataset.rawLast); } catch (e) { } }
@@ -163,12 +163,23 @@
     var stage = (form.querySelector('input[name=stage]:checked') || {}).value;
     $$('[data-for]', form).forEach(function (el) {
       var k = el.getAttribute('data-for');
-      el.hidden = (k === 'ged' && stage !== 'ged') || (k === 'school' && stage === 'ged') || (k === 'g3' && stage !== 'g3');
+      el.hidden = (k === 'ged' && stage !== 'ged') || (k === 'school' && stage === 'ged') || (k === 'g3' && stage !== 'g3') || (k === 'g2' && stage !== 'g2');
     });
   }
+  var errEl = $('#diag-error');
+  function stepState() {
+    var s = readForm(), ok2 = s.stage === 'ged' ? s.ged != null : s.stage === 'g2' ? s.g != null : (s.g != null || s.sn != null || (s.ucl && s.raw != null));
+    var has = form.elements.ielts_has && form.elements.ielts_has.value;
+    var ok4 = has !== 'yes' || s.ielts != null;
+    var sc = form.querySelector('.ielts-score'); if (sc) sc.hidden = has !== 'yes';
+    [[1, true], [2, ok2], [3, true], [4, ok4], [5, true]].forEach(function (x) { var el = form.querySelector('.dstep[data-step="' + x[0] + '"]'); if (el) el.classList.toggle('done', !!x[1]); });
+    if (ok2 && errEl) { errEl.hidden = true; form.querySelector('.dstep[data-step="2"]').classList.remove('need'); }
+    return ok2;
+  }
+  form.addEventListener('input', stepState);
   var rawPanel = $('#raw-panel');
   var syncUcl = function () { if (rawPanel) rawPanel.hidden = !(form.elements.ucl && form.elements.ucl.checked); };
-  form.addEventListener('change', function (ev) { if (ev.target.name === 'stage') toggleFields(); if (ev.target.name === 'ucl') syncUcl(); });
+  form.addEventListener('change', function (ev) { if (ev.target.name === 'stage') toggleFields(); if (ev.target.name === 'ucl') syncUcl(); stepState(); });
 
   var STAGE = { g2: '고2 수료 예정', g3: '고3·졸업생', ged: '검정고시' };
   var GOAL = { kr: '한국 약사 면허까지', uk: '영국 등 해외 약사', any: '아직 미정' };
@@ -254,7 +265,13 @@
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var s = readForm(), params = new URLSearchParams(location.search);
-    if (s.stage !== 'ged' && s.g == null && s.sn == null && s.raw == null) { out.hidden = false; out.innerHTML = '<p class="notice">내신 평균 등급(또는 수능·원점수)을 넣어 주세요.</p>'; return; }
+    if (!stepState()) {
+      var msg = s.stage === 'ged' ? '검정고시 평균 점수를 입력해 주세요.' : s.stage === 'g2' ? '고2까지의 내신 평균 등급을 입력해 주세요.' : '내신 평균 등급이나 수능 평균 등급 중 하나는 입력해 주세요.';
+      errEl.textContent = msg; errEl.hidden = false;
+      var st2 = form.querySelector('.dstep[data-step="2"]'); st2.classList.add('need'); st2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var first = st2.querySelector('input:not([type=checkbox]):not([type=hidden])'); var vis = Array.prototype.filter.call(st2.querySelectorAll('input[type=number]'), function (x) { return x.offsetParent; })[0]; if (vis) vis.focus({ preventScroll: true });
+      return;
+    }
     dataReady.then(function () {
       if (!DATA) { out.hidden = false; out.innerHTML = '<p class="notice">자료를 불러오지 못했습니다. 잠시 후 다시 시도하거나 <a href="' + KAKAO + '">카카오톡</a>으로 문의해 주세요.</p>'; return; }
       render(s, params.get('focus'));
@@ -269,7 +286,8 @@
     var st = q.get('stage'); if (st && STAGE[st]) { var r = form.querySelector('input[name=stage][value=' + st + ']'); if (r) { r.checked = true; set = true; } }
     ['naesin', 'raw', 'raw_chem', 'raw_bio', 'raw_math', 'suneung', 'ged', 'scale', 'ielts', 'goal', 'intake', 'budget', 'chem', 'bio'].forEach(function (k) { if (/^[\w.\-]{1,12}$/.test(q.get(k) || '')) put(k, q.get(k)); });
     if (q.get('raw') || q.get('raw_chem') || q.get('focus') === 'ucl' || q.get('focus') === 'kcl') { if (form.elements.ucl) form.elements.ucl.checked = true; }
-    toggleFields(); syncUcl();
+    var iq = q.get('ielts'); if (iq && form.elements.ielts_has) { var yes = form.querySelector('input[name=ielts_has][value=yes]'); if (yes) yes.checked = true; }
+    toggleFields(); syncUcl(); stepState();
     if (set && (q.get('naesin') || q.get('suneung') || q.get('ged'))) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
   })();
 })();

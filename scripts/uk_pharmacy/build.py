@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261208h"
+VER = "20261208i"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -299,27 +299,42 @@ def build_hub():
 <p class="eyebrow">자가진단 · 1분</p>
 <h2 id="diag-title">내 성적으로 갈 수 있는 영국 약대 찾기</h2>
 <p class="section-lead">입력한 내용은 이 화면에서만 계산하며 저장하거나 전송하지 않습니다. 결과는 각 과정의 공개 입학 기준과 비교한 참고용이며, 최종 판단은 학교 심사로 정해집니다.</p>
-<form class="diag" id="diag-form" novalidate>
-<fieldset><legend>지금 어떤 상황인가요?</legend>
-<label class="chip"><input type="radio" name="stage" value="g3" checked><span>고3 · 졸업생(재수 포함)</span></label>
-<label class="chip"><input type="radio" name="stage" value="g2"><span>고2 수료 예정</span></label>
-<label class="chip"><input type="radio" name="stage" value="ged"><span>검정고시</span></label>
-</fieldset>
-<div class="grid">
-<label class="field" data-for="school">내신 등급제<select name="scale"><option value="9">9등급제 (2024년 이전 고1 입학)</option><option value="5">5등급제 (2025년 이후 고1 입학)</option></select></label>
-<label class="field" data-for="school">내신 평균 등급<input name="naesin" type="number" inputmode="decimal" min="1" max="9" step="0.1" placeholder="예: 4.2"></label>
-<label class="field" data-for="g3">수능 평균 등급 <small>선택 · 국·수·탐</small><input name="suneung" type="number" inputmode="decimal" min="1" max="9" step="0.1" placeholder="예: 5"></label>
-<label class="field" data-for="ged" hidden>검정고시 평균 점수<input name="ged" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 75"></label>
-<label class="field">IELTS 점수<select name="ielts"><option value="">아직 없음</option><option>4.5</option><option>5.0</option><option>5.5</option><option>6.0</option><option>6.5</option><option>7.0</option></select></label>
+<form class="diag steps-form" id="diag-form" novalidate>
+<section class="dstep" data-step="1" aria-labelledby="ds1">
+<header class="dstep-head"><span class="dstep-no" aria-hidden="true">1</span><div><h3 id="ds1">지금 어떤 상황인가요?</h3><p>상황에 따라 지원에 쓰는 성적이 달라집니다.</p></div></header>
+<div class="stage-cards" role="radiogroup" aria-labelledby="ds1">
+<label class="stage-card"><input type="radio" name="stage" value="g3" checked><span class="sc-title">고3 · 졸업생</span><span class="sc-sub">재수생 포함 · 내신 또는 수능으로 지원</span></label>
+<label class="stage-card"><input type="radio" name="stage" value="g2"><span class="sc-title">고2 수료 예정</span><span class="sc-sub">고3 없이 바로 지원 · 고2까지 내신</span></label>
+<label class="stage-card"><input type="radio" name="stage" value="ged"><span class="sc-title">검정고시</span><span class="sc-sub">검정고시 평균 점수로 지원</span></label>
 </div>
-<fieldset><legend>이수한 과학 과목 <small>(고교 화학Ⅰ·생명과학Ⅰ 등)</small></legend>
-<label class="chip"><input type="checkbox" name="chem" checked><span>화학</span></label>
-<label class="chip"><input type="checkbox" name="bio" checked><span>생명과학</span></label>
-</fieldset>
-<div class="ucl-box" data-for="school">
-<label class="chip"><input type="checkbox" name="ucl"><span>UCL·KCL도 검토하고 싶어요</span></label>
+</section>
+
+<section class="dstep" data-step="2" aria-labelledby="ds2">
+<header class="dstep-head"><span class="dstep-no" aria-hidden="true">2</span><div><h3 id="ds2">학력 조건 <small>Academic requirement</small></h3>
+<p data-for="g3">내신과 수능 중 <strong>하나만 입력해도 됩니다.</strong> 둘 다 입력하면 더 유리한 기준으로 판정합니다.</p>
+<p data-for="g2" hidden>고2까지의 내신 평균 등급을 입력해 주세요.</p>
+<p data-for="ged" hidden>검정고시 전 과목 평균 점수를 입력해 주세요.</p></div></header>
+<div class="acad" data-for="school">
+<div class="acad-card"><p class="acad-label">내신</p>
+<label class="field">내신 등급제<select name="scale"><option value="9">9등급제 (2024년 이전 고1 입학)</option><option value="5">5등급제 (2025년 이후 고1 입학)</option></select></label>
+<label class="field">내신 평균 등급<input name="naesin" type="number" inputmode="decimal" min="1" max="9" step="0.1" placeholder="예: 4.2"></label>
+</div>
+<div class="acad-or" data-for="g3" aria-hidden="true"><span>또는</span></div>
+<div class="acad-card" data-for="g3"><p class="acad-label">수능</p>
+<label class="field">수능 평균 등급 <small>국어·수학·탐구 평균</small><input name="suneung" type="number" inputmode="decimal" min="1" max="9" step="0.1" placeholder="예: 5"></label>
+<p class="small">수능을 보지 않았다면 비워 두세요.</p>
+</div>
+</div>
+<div class="acad" data-for="ged" hidden>
+<div class="acad-card"><p class="acad-label">검정고시</p>
+<label class="field">검정고시 평균 점수<input name="ged" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 75"></label>
+</div>
+</div>
+<div class="ucl-box" data-for="g3">
+<div class="ucl-q"><div><strong>UCL·KCL도 검토하고 싶나요?</strong><p>두 학교는 등급 대신 <strong>원점수 평균 70% 이상</strong>과 화학·생명과학 등 관련 과목 70% 이상을 봅니다.</p></div>
+<label class="switch"><input type="checkbox" name="ucl"><span class="switch-ui" aria-hidden="true"></span><span class="switch-txt">원점수로 확인하기</span></label></div>
 <div class="raw-panel" id="raw-panel" hidden>
-<p class="raw-intro">UCL·KCL은 내신 등급 대신 <strong>원점수 평균</strong>을 봅니다. 전체 평균 70% 이상과 함께 화학·생명과학 등 관련 과목도 70% 이상이어야 합니다.</p>
+<p class="raw-intro">학생부 PDF나 성적표 사진을 올리면 원점수 평균을 계산해 드립니다. 알고 있다면 아래에 바로 입력해도 됩니다.</p>
 <div class="raw-upload"><label class="button secondary file-btn">학생부 PDF·사진 올리기<input type="file" id="raw-file" accept="application/pdf,.pdf,image/*" multiple></label><span>나이스·정부24 PDF가 가장 정확합니다. 스캔 PDF나 성적표 사진(JPG·PNG, 여러 장 가능)도 읽을 수 있어요.</span></div>
 <p class="privacy"><strong>개인정보 안심</strong> — 파일을 올려도 바로 전송되지 않습니다. 성적이 있는 쪽만 골라, 동의한 경우에만 AI로 보내 읽고 저장하지 않습니다. "이 기기에서만 읽기"를 고르면 아무것도 전송되지 않습니다.</p>
 <div id="raw-picker" class="raw-picker" hidden></div>
@@ -334,12 +349,37 @@ def build_hub():
 <p class="small">PDF가 없으면 직접 입력해도 됩니다. 계산된 값은 자동으로 채워집니다.</p>
 </div>
 </div>
+<p class="diag-error" id="diag-error" role="alert" hidden></p>
+</section>
+
+<section class="dstep" data-step="3" aria-labelledby="ds3">
+<header class="dstep-head"><span class="dstep-no" aria-hidden="true">3</span><div><h3 id="ds3">고등학교에서 배운 과학 과목</h3><p>화학Ⅰ·생명과학Ⅰ 등 이수한 과목을 모두 골라 주세요. 학교마다 필수 과목이 다릅니다.</p></div></header>
+<div class="chips">
+<label class="chip big"><input type="checkbox" name="chem" checked><span>화학</span></label>
+<label class="chip big"><input type="checkbox" name="bio" checked><span>생명과학</span></label>
+</div>
+<p class="small">둘 다 배우지 않았다면 모두 해제해 주세요.</p>
+</section>
+
+<section class="dstep" data-step="4" aria-labelledby="ds4">
+<header class="dstep-head"><span class="dstep-no" aria-hidden="true">4</span><div><h3 id="ds4">IELTS 점수가 있나요?</h3><p>없어도 지원할 수 있습니다. 점수가 있으면 학교별 기준과 비교해 드려요.</p></div></header>
+<div class="chips" role="radiogroup" aria-labelledby="ds4">
+<label class="chip big"><input type="radio" name="ielts_has" value="no" checked><span>아직 없어요</span></label>
+<label class="chip big"><input type="radio" name="ielts_has" value="yes"><span>있어요</span></label>
+</div>
+<label class="field ielts-score" hidden>IELTS 전체 점수 (Overall)<select name="ielts"><option value="">선택해 주세요</option><option>4.5</option><option>5.0</option><option>5.5</option><option>6.0</option><option>6.5</option><option>7.0</option><option>7.5</option></select></label>
+</section>
+
+<section class="dstep" data-step="5" aria-labelledby="ds5">
+<header class="dstep-head"><span class="dstep-no" aria-hidden="true">5</span><div><h3 id="ds5">목표와 희망 조건</h3><p>결과를 내 상황에 맞게 정렬합니다.</p></div></header>
 <div class="grid">
 <label class="field">약사 목표<select name="goal"><option value="kr">한국 약사 면허까지</option><option value="uk">영국 등 해외 약사</option><option value="any">아직 모르겠어요</option></select></label>
 <label class="field">희망 입학<select name="intake"><option value="2027-09">2027년 9월</option><option value="2027-01">2027년 1월</option><option value="2028">2028년 이후</option></select></label>
 <label class="field">학비 총액 예산 <small>생활비 제외</small><select name="budget"><option value="">상관없음</option><option value="150000000">1.5억 원 이하</option><option value="200000000">2억 원 이하</option><option value="250000000">2.5억 원 이하</option><option value="300000000">3억 원 이하</option></select></label>
 </div>
-<button class="button primary" type="submit">내 조건으로 확인하기</button>
+</section>
+
+<div class="diag-submit"><button class="button primary" type="submit">내 조건으로 확인하기</button><p class="small">입력한 내용은 이 화면에서만 계산하며 저장하지 않습니다.</p></div>
 </form>
 <noscript><p class="notice">자가진단은 JavaScript를 켜면 사용할 수 있습니다. 지금 바로 <a href="{KAKAO}">카카오톡</a> 또는 02-393-1030으로 문의하셔도 됩니다.</p></noscript>
 <div id="diag-result" class="diag-result" aria-live="polite" hidden></div>
