@@ -282,13 +282,13 @@
     var years = [1, 2, 3].filter(function (y) { return on.some(function (r) { return r.year === y; }); });
     var last = years.length ? years[years.length - 1] : null;
     return {
-      count: on.length, simple: avg(on, false), weighted: avg(on, true),
-      chem: avg(by(KIND.chem), true), bio: avg(by(KIND.bio), true), math: avg(by(KIND.math), true),
+      count: on.length, simple: avg(on, false), weighted: avg(on, false),
+      chem: avg(by(KIND.chem), false), bio: avg(by(KIND.bio), false), math: avg(by(KIND.math), false),
       last: last,
-      lastChem: last ? avg(by(function (r) { return r.year === last && KIND.chem(r); }), true) : null,
-      lastBio: last ? avg(by(function (r) { return r.year === last && KIND.bio(r); }), true) : null,
-      lastMath: last ? avg(by(function (r) { return r.year === last && KIND.math(r); }), true) : null,
-      years: years.map(function (y) { var L = by(function (r) { return r.year === y; }); return { y: y, all: avg(L, true), chem: avg(L.filter(KIND.chem), true), bio: avg(L.filter(KIND.bio), true), math: avg(L.filter(KIND.math), true) }; })
+      lastChem: last ? avg(by(function (r) { return r.year === last && KIND.chem(r); }), false) : null,
+      lastBio: last ? avg(by(function (r) { return r.year === last && KIND.bio(r); }), false) : null,
+      lastMath: last ? avg(by(function (r) { return r.year === last && KIND.math(r); }), false) : null,
+      years: years.map(function (y) { var L = by(function (r) { return r.year === y; }); return { y: y, all: avg(L, false), chem: avg(L.filter(KIND.chem), false), bio: avg(L.filter(KIND.bio), false), math: avg(L.filter(KIND.math), false) }; })
     };
   }
   var pct = function (v) { return v == null ? '—' : v.toFixed(1) + '%'; };
@@ -297,16 +297,14 @@
   /* ---------- 화면 ---------- */
   function render() {
     var s = stats();
-    var conservative = s.simple == null ? null : Math.min(s.simple, s.weighted);
     var html = '<div class="raw-summary">' +
-      '<div class="raw-stat' + mark(conservative) + '"><span>전체 평균 (단순)</span><b>' + pct(s.simple) + '</b></div>' +
-      '<div class="raw-stat' + mark(conservative) + '"><span>전체 평균 (단위수 가중)</span><b>' + pct(s.weighted) + '</b></div>' +
+      '<div class="raw-stat' + mark(s.simple) + '"><span>전체 원점수 평균</span><b>' + pct(s.simple) + '</b></div>' +
       '<div class="raw-stat' + mark(s.chem) + '"><span>화학</span><b>' + pct(s.chem) + '</b></div>' +
       '<div class="raw-stat' + mark(s.bio) + '"><span>생명과학</span><b>' + pct(s.bio) + '</b></div>' +
       '<div class="raw-stat' + mark(s.math) + '"><span>수학</span><b>' + pct(s.math) + '</b></div></div>';
     if (s.years.length) html += '<div class="table-wrap"><table class="kv raw-years"><thead><tr><th scope="col">학년</th><th scope="col">전체</th><th scope="col">화학</th><th scope="col">생명과학</th><th scope="col">수학</th></tr></thead><tbody>' +
       s.years.map(function (y) { return '<tr><th scope="row">' + y.y + '학년</th><td>' + pct(y.all) + '</td><td>' + pct(y.chem) + '</td><td>' + pct(y.bio) + '</td><td>' + pct(y.math) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-    html += '<p class="small">UCL은 전체·화학·생명과학 각각 70%, KCL은 전체 70%와 최종 학년(' + (s.last ? s.last + '학년' : '—') + ') 관련 과목 70%를 봅니다. 학교가 평균을 내는 방식이 조금씩 달라, 자가진단에는 단순·가중 평균 중 낮은 값을 넣어 보수적으로 판정합니다.</p>';
+    html += '<p class="small">UCL은 전체·화학·생명과학 각각 70%, KCL은 전체 70%와 최종 학년(' + (s.last ? s.last + '학년' : '—') + ') 관련 과목 70%를 봅니다. 평균은 원점수를 과목 수로 나눈 단순 평균입니다.</p>';
     var ocrN = rows.filter(function (r) { return r.ocr; }).length;
     if (ocrN) html += '<p class="ocr-note"><strong>사진에서 읽은 값은 틀릴 수 있어요.</strong> 아래 과목표를 성적표와 한 줄씩 맞춰 보세요.' + (rows.some(function (r) { return r.warn; }) ? ' 노란 줄은 특히 확인이 필요합니다.' : '') + '</p>';
     html += '<details class="raw-edit"' + (rows.length && !ocrN ? '' : ' open') + '><summary>읽어 온 과목 ' + s.count + '개 확인·수정 <small>틀린 칸은 직접 고치거나 빼 주세요</small></summary>' +
@@ -327,7 +325,7 @@
 
   function fillForm(s) {
     var set = function (name, v) { if (form.elements[name]) form.elements[name].value = v == null ? '' : v; };
-    set('raw', s.simple == null ? '' : Math.min(s.simple, s.weighted));
+    set('raw', s.simple);
     set('raw_chem', s.chem); set('raw_bio', s.bio); set('raw_math', s.math);
     form.dataset.rawLast = JSON.stringify({ year: s.last, chem: s.lastChem, bio: s.lastBio, math: s.lastMath });
   }
