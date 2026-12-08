@@ -324,3 +324,12 @@ table.raw-table td:nth-child(3) input{min-width:58px;font-weight:700}
  .filters .sort{margin-left:0;width:100%}
  table.kv th{width:auto}
 }
+
+.ukp .ad-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;background:#1a2e5a;color:#fff;border-radius:16px;padding:16px 20px;margin:0 0 24px}
+.ukp .ad-bar[hidden]{display:none}
+.ukp .ad-bar-text{margin:0;font-size:15px;line-height:1.6}
+.ukp .ad-bar-note{display:block;font-size:13px;color:#ffd4c9;margin-top:2px}
+.ukp .ad-bar-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.ukp .ad-bar .button.secondary{background:#fff;color:#1a2e5a;border-color:#fff}
+.ukp .ad-bar-tel{color:#fff;font-size:14px;text-underline-offset:3px}
+@media(max-width:640px){.ukp .ad-bar{padding:14px 16px}.ukp .ad-bar-cta{width:100%}.ukp .ad-bar-cta .button{flex:1 1 0;justify-content:center;text-align:center;white-space:nowrap;padding-left:10px;padding-right:10px;font-size:15px}}

@@ -1,5 +1,14 @@
 # 약대 파운데이션 광고 랜딩페이지 운영 안내
 
+> **2026년 12월 8일 통합:** 옛 `/pharmacy/` 페이지를 지우고 영국 약대 가이드 `/uk-pharmacy/`를 정보·비교·진단·광고 랜딩 겸용 대표 페이지로 쓴다.
+> - `/pharmacy`, `/pharmacy/*`는 `functions/pharmacy/[[path]].js`가 `/uk-pharmacy/`로 301 이동하며 utm 등 쿼리를 그대로 넘긴다.
+> - Meta 픽셀은 `/uk-pharmacy/` 허브 메인에서만 자동 PageView를 보낸다(상세 페이지·성적 입력값·진단 결과는 보내지 않음). 성적이 담긴 진단 바로가기 링크(`?stage=…&naesin=…`)는 픽셀이 꺼진다.
+> - utm이 붙은 방문이면 허브 맨 위에 "카카오톡 바로 상담 / 내 성적 진단 / 전화" 줄이 보이고, `utm_source=studygroup`이면 "광고에서 본 과정명" 안내와 상담 메시지 항목이 추가된다.
+> - 카카오 상담 메시지의 유입 경로에 utm_source·medium·campaign·content를 모두 적는다.
+> - 새 광고 주소 예시: `https://uksinchon.com/uk-pharmacy/?utm_source=studygroup&utm_medium=paid_social&utm_campaign=pharmacy_foundation&utm_content=showreel`
+>
+> 아래는 통합 전 `/pharmacy/` 운영 기록이다.
+
 공식 표기는 **영국유학센터 신촌점**이다. 제목·본문·공유 문구·상담 메시지에 같은 명칭을 사용한다.
 
 ## 2026년 11월 5일 디자인 적용

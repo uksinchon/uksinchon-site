@@ -10,27 +10,44 @@
   /* ---------- 유입 경로 (상담 메시지에만 표시) ---------- */
   var SOURCES = [[/chatgpt\.com|openai\.com/, 'ChatGPT'], [/perplexity\.ai/, 'Perplexity'], [/claude\.ai/, 'Claude'], [/gemini\.google/, 'Gemini'],
     [/copilot\.microsoft|bing\.com/, 'Copilot/Bing'], [/google\./, '구글 검색'], [/naver\.com/, '네이버'], [/daum\.net/, '다음'], [/youtube\.com/, '유튜브'], [/instagram\.com/, '인스타그램']];
+  var UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
   function detectSource() {
     var saved = null;
-    try { saved = sessionStorage.getItem('ukp_source'); } catch (e) { }
-    if (saved) return saved;
-    var src = '';
+    try { saved = JSON.parse(sessionStorage.getItem('ukp_src') || 'null'); } catch (e) { }
+    var utm = {};
     try {
-      var q = new URLSearchParams(location.search).get('utm_source');
-      if (q && /^[\w.\-]{1,60}$/.test(q)) src = q;
-      if (!src && document.referrer) {
-        var host = new URL(document.referrer).hostname;
-        if (host !== location.hostname) {
-          for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i][0].test(host)) { src = SOURCES[i][1]; break; }
-          if (!src) src = host;
-        }
-      }
+      var params = new URLSearchParams(location.search);
+      UTM.forEach(function (k) { var v = params.get(k); if (v && /^[\w.\-]{1,80}$/.test(v)) utm[k] = v; });
     } catch (e) { }
-    src = src || '직접 방문';
-    try { sessionStorage.setItem('ukp_source', src); } catch (e) { }
+    // 새 광고 링크로 들어오면 새 값, 아니면 같은 방문(탭) 안에서 처음 기록한 값을 유지
+    if (!utm.utm_source && saved && saved.label) return saved;
+    var label = '';
+    if (utm.utm_source) {
+      var extra = [utm.utm_medium, utm.utm_campaign, utm.utm_content].filter(Boolean);
+      label = utm.utm_source + (extra.length ? ' (' + extra.join(' · ') + ')' : '');
+    } else {
+      try {
+        if (document.referrer) {
+          var host = new URL(document.referrer).hostname;
+          if (host !== location.hostname) {
+            for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i][0].test(host)) { label = SOURCES[i][1]; break; }
+            if (!label) label = host;
+          }
+        }
+      } catch (e) { }
+    }
+    var src = { label: label || '직접 방문', ad: !!utm.utm_source, studygroup: /^study_?group$/i.test(utm.utm_source || '') };
+    try { sessionStorage.setItem('ukp_src', JSON.stringify(src)); } catch (e) { }
     return src;
   }
-  var SOURCE = detectSource();
+  var SRC = detectSource(), SOURCE = SRC.label;
+
+  /* ---------- 광고 유입이면 맨 위에 바로 상담 / 성적 진단 버튼 ---------- */
+  var adBar = $('#ad-bar');
+  if (adBar && SRC.ad) {
+    adBar.hidden = false;
+    if (SRC.studygroup) $('#ad-bar-note').hidden = false;
+  }
 
   /* ---------- 비교표 필터 ---------- */
   var filters = $('#compare-filters'), table = $('#compare-table');
@@ -244,7 +261,8 @@
 
   function message(s, picks) {
     return ['[영국 약대 자가진단 결과로 상담 요청]', '· 현재: ' + profileText(s), '· 목표: ' + GOAL[s.goal] + ' / 희망 입학: ' + INTAKE[s.intake] + (s.budget ? ' / 학비 예산: ' + (s.budget / 1e8) + '억 원 이하' : ''),
-      '· 관심 학교: ' + (picks.length ? picks.join(', ') : '추천받고 싶어요'), '· 궁금한 점: ', '', '(uksinchon.com 영국 약대 가이드 · 유입: ' + SOURCE + ')'].join('\n');
+      '· 관심 학교: ' + (picks.length ? picks.join(', ') : '추천받고 싶어요')].concat(SRC.studygroup ? ['· 광고에서 본 과정명: '] : [],
+      ['· 궁금한 점: ', '', '(uksinchon.com 영국 약대 가이드 · 유입: ' + SOURCE + ')']).join('\n');
   }
 
   var cur = null;
@@ -279,7 +297,6 @@
   out.addEventListener('click', function (ev) {
     var b = ev.target.closest('.r-sort button'); if (!b || !cur) return;
     cur.sort = b.getAttribute('data-sort'); drawGroups();
-    try { if (window.fbq) window.fbq('trackCustom', 'PharmacySort', { sort: cur.sort }); } catch (e) { }
   });
 
   function render(s, focusSlug) {
@@ -314,7 +331,6 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg.value).then(done, function () { msg.select(); state.textContent = '자동 복사가 막혀 있어요. 선택된 내용을 길게 눌러 복사해 주세요.'; });
       else { msg.select(); try { document.execCommand('copy'); done(); } catch (e) { state.textContent = '선택된 내용을 복사해 주세요.'; } }
     });
-    try { if (window.fbq) window.fbq('trackCustom', 'PharmacyDiagnosis', { stage: s.stage, matched: ok.length }); } catch (e) { }
   }
 
   form.addEventListener('submit', function (ev) {

@@ -59,6 +59,8 @@ window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));
                             route.fulfill(status=200, content_type='application/javascript', body=mock)
                     elif urlsplit(url).netloc == urlsplit(base).netloc:
                         route.fallback()
+                    elif url.startswith('https://cdn.jsdelivr.net/gh/orioncactus/pretendard'):
+                        route.abort()  # 글꼴 CDN: 추적과 무관
                     else:
                         stats['unexpected'].append(url)
                         route.abort()
@@ -83,20 +85,20 @@ window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));
             ctx.close();passed('production ID starts automatically with no banner or fabricated consent call')
 
             ctx,stats=context({'enabled':False,'pixelId':FAKE_ID})
-            page=ctx.new_page();page.goto(base+'/pharmacy/',wait_until='networkidle')
-            assert stats['meta_requests']==0 and page.locator('#consultation-form').is_visible()
+            page=ctx.new_page();page.goto(base+'/uk-pharmacy/',wait_until='networkidle')
+            assert stats['meta_requests']==0 and page.locator('#diag-form').is_visible()
             assert page.locator('#uk-meta-consent').count()==0
             ctx.close();passed('disabled configuration leaves consultation usable without Meta requests')
 
             for invalid in [{}, {'enabled':True,'pixelId':''}, {'enabled':True,'pixelId':123456789012345},
                             {'enabled':True,'pixelId':'0'*15}]:
-                ctx,stats=context(invalid);page=ctx.new_page();page.goto(base+'/pharmacy/',wait_until='networkidle')
+                ctx,stats=context(invalid);page=ctx.new_page();page.goto(base+'/uk-pharmacy/',wait_until='networkidle')
                 assert stats['meta_requests']==0
                 ctx.close()
             passed('missing, numeric and invalid pixel IDs cannot initialize tracking')
 
             ctx,stats=context(enabled)
-            routes = ['/', '/index.html', '/#team', '/#notes', '/#diagnosis', '/pharmacy/', '/pharmacy/index.html', '/seminar-2027/', '/seminar-2027/index.html#apply']
+            routes = ['/', '/index.html', '/#team', '/#notes', '/#diagnosis', '/uk-pharmacy/', '/uk-pharmacy/index.html', '/seminar-2027/', '/seminar-2027/index.html#apply']
             for suffix in routes:
                 page=ctx.new_page()
                 page.goto(base+suffix,wait_until='networkidle');calls(page)
@@ -105,34 +107,34 @@ window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));
                     assert page.locator('[data-registration-link]').get_attribute('href').endswith('#seminar')
                 page.close()
             assert stats['meta_requests']==len(routes)
-            ctx.close();passed('home, pharmacy and seminar routes initialize one PageView each without mobile overlays')
+            ctx.close();passed('home, UK pharmacy guide and seminar routes initialize one PageView each without mobile overlays')
 
-            ctx,stats=context(enabled);page=ctx.new_page();page.goto(base+'/pharmacy/',wait_until='networkidle')
+            ctx,stats=context(enabled);page=ctx.new_page();page.goto(base+'/uk-pharmacy/',wait_until='networkidle')
             expected=calls(page)
-            page.locator('#education').select_option(label='아직 미정')
-            page.locator('#entry').select_option(label='아직 미정')
-            page.locator('#message').fill('가상 상담 자유 입력')
-            page.get_by_role('button',name='상담 내용 만들기').click()
+            page.locator('#diag-form input[name=naesin]').fill('4.2')
+            page.locator('#diag-form input[name=suneung]').fill('5')
+            page.locator('#diag-form button[type=submit]').click()
+            page.wait_for_selector('#diag-result .r-send', state='attached')
             assert page.evaluate('window.__metaCalls')==expected
-            assert page.locator('#message-result').is_visible() and stats['unexpected']==[]
+            assert stats['unexpected']==[]
             assert page.evaluate('localStorage.length')==0
-            ctx.close();passed('consultation still works and sends no fields, Lead or extra event; no consent record is written')
+            ctx.close();passed('self-diagnosis still works and sends no grades, Lead or extra event; no consent record is written')
 
-            for suffix in ['/pharmacy/?email=private%40example.test','/pharmacy/#private-student-data',
-                           '/pharmacy/styles.css', '/pharmacy/?utm_source=private%40example.test']:
+            for suffix in ['/uk-pharmacy/?email=private%40example.test','/uk-pharmacy/#private-student-data',
+                           '/assets/uk-pharmacy.css', '/uk-pharmacy/?utm_source=private%40example.test']:
                 ctx,stats=context(enabled);page=ctx.new_page();page.goto(base+suffix,wait_until='networkidle')
                 assert stats['meta_requests']==0
                 ctx.close()
             passed('unexpected URL queries, hashes and paths suppress Meta requests')
 
             ctx,stats=context(enabled);page=ctx.new_page()
-            page.goto(base+'/pharmacy/?utm_source=studygroup&utm_medium=paid_social&fbclid=test_click_id',wait_until='networkidle')
+            page.goto(base+'/uk-pharmacy/?utm_source=studygroup&utm_medium=paid_social&fbclid=test_click_id',wait_until='networkidle')
             calls(page);assert stats['meta_requests']==1
             ctx.close();passed('valid campaign tags and click identifiers support automatic PageView')
 
             ctx,stats=context(enabled,storage_blocked=True);page=ctx.new_page()
-            page.goto(base+'/pharmacy/',wait_until='networkidle');calls(page)
-            assert page.locator('#consultation-form').is_visible()
+            page.goto(base+'/uk-pharmacy/',wait_until='networkidle');calls(page)
+            assert page.locator('#diag-form').is_visible()
             ctx.close();passed('automatic initialization works with browser storage blocked')
 
             ctx,stats=context(enabled);page=ctx.new_page();page.goto(base+'/',wait_until='networkidle');calls(page)
@@ -144,7 +146,7 @@ window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));
             ctx.close();passed('legacy choice records are not read or rewritten as a visitor permission')
 
             ctx,stats=context(enabled,delayed=True);page=ctx.new_page()
-            page.goto(base+'/pharmacy/',wait_until='domcontentloaded')
+            page.goto(base+'/uk-pharmacy/',wait_until='domcontentloaded')
             page.wait_for_function("document.querySelector('script[src*=fbevents]') !== null")
             page.wait_for_timeout(100)
             assert stats.get('held_route') is not None
@@ -156,8 +158,8 @@ window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));
 
             ctx,stats=context(enabled,failed=True);page=ctx.new_page();errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
-            page.goto(base+'/pharmacy/',wait_until='networkidle')
-            assert page.locator('#consultation-form').is_visible() and not errors
+            page.goto(base+'/uk-pharmacy/',wait_until='networkidle')
+            assert page.locator('#diag-form').is_visible() and not errors
             ctx.close();passed('a blocked Meta library does not break the consultation page')
 
             ctx,stats=context(enabled,javascript=False);page=ctx.new_page()

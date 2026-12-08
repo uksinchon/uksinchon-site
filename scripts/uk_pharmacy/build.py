@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261208q"
+VER = "20261208r"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -266,6 +266,7 @@ def build_hub():
     out += f'''
 <nav class="container crumbs" aria-label="현재 위치"><a href="/">홈</a> › <span>영국 약대 가이드</span></nav>
 <section class="ukp-hero"><div class="container">
+<div class="ad-bar" id="ad-bar" hidden><p class="ad-bar-text"><strong>바로 시작하기</strong> 카카오톡으로 바로 상담하거나, 내 성적으로 갈 수 있는 과정부터 확인해 보세요.<span class="ad-bar-note" id="ad-bar-note" hidden>Study Group 콘텐츠를 보고 오셨다면, 광고에서 본 과정명도 함께 알려주세요.</span></p><div class="ad-bar-cta"><a class="button primary" href="{KAKAO}" target="_blank" rel="noopener noreferrer">카카오톡 바로 상담</a><a class="button secondary" href="#diagnosis">내 성적 진단</a><a class="ad-bar-tel" href="tel:02-393-1030">전화 02-393-1030</a></div></div>
 <p class="eyebrow">UK PHARMACY GUIDE · 2027 입학</p>
 <h1>내신 4등급·수능 5등급,<br class="desktop-break"> 약대에 갈 수 있을까?</h1>
 <p class="hero-sub">국내 약대 입시의 현실과, 영국 약대 파운데이션 {len(P)}곳을 한국 학생 기준으로 비교했습니다.</p>

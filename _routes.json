@@ -1,1 +1,1 @@
-{"version":1,"include":["/","/index.html","/api/cms/*","/blog","/blog/*","/media/*","/sitemap.xml","/feed.xml","/reviews","/reviews/*","/api/uk-pharmacy/*"],"exclude":["/blog/styles.css"]}
+{"version":1,"include":["/","/index.html","/api/cms/*","/blog","/blog/*","/media/*","/sitemap.xml","/feed.xml","/reviews","/reviews/*","/api/uk-pharmacy/*","/pharmacy","/pharmacy/*"],"exclude":["/blog/styles.css"]}

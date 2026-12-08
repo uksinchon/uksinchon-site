@@ -20,11 +20,11 @@ with sync_playwright() as p:
   pg.goto(BASE+path,wait_until='networkidle');assert pg.locator('.uk-back').count()==0,path
  passed('home and the two diagnosis tools keep their own navigation without an extra back button')
  # every sub page shows it inside the header on mobile
- for path in ['/blog/','/counsel/','/counsel/privacy.html','/pharmacy/','/seminar-2027/']:
-  pg.goto((STATIC if path in ('/pharmacy/','/seminar-2027/') else BASE)+path,wait_until='networkidle');btn=pg.locator('.uk-back');expect(btn).to_have_count(1);expect(btn).to_be_visible()
+ for path in ['/blog/','/counsel/','/counsel/privacy.html','/seminar-2027/']:
+  pg.goto((STATIC if path in ('/seminar-2027/',) else BASE)+path,wait_until='networkidle');btn=pg.locator('.uk-back');expect(btn).to_have_count(1);expect(btn).to_be_visible()
   box=btn.bounding_box();assert box['y']<90 and box['x']<60,(path,box)
   assert not pg.evaluate('document.documentElement.scrollWidth>innerWidth'),path
- passed('blog, counsel, privacy, pharmacy and seminar pages show a visible back button at the top left on mobile without overflow')
+ passed('blog, counsel, privacy and seminar pages show a visible back button at the top left on mobile without overflow')
  # goes back to the page the visitor came from
  pg.goto(BASE+'/',wait_until='networkidle');pg.locator('.hero-actions a[href="/counsel/"]').first.click();pg.wait_for_url(BASE+'/counsel/')
  pg.locator('.uk-back').click();pg.wait_for_url(BASE+'/');passed('the button returns to the previous page (counsel → home)')
