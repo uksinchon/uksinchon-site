@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261208b"
+VER = "20261208c"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -308,7 +308,6 @@ def build_hub():
 <div class="grid">
 <label class="field" data-for="school">내신 등급제<select name="scale"><option value="9">9등급제 (2024년 이전 고1 입학)</option><option value="5">5등급제 (2025년 이후 고1 입학)</option></select></label>
 <label class="field" data-for="school">내신 평균 등급<input name="naesin" type="number" inputmode="decimal" min="1" max="9" step="0.1" placeholder="예: 4.2"></label>
-<label class="field" data-for="school">원점수 평균 % <small>선택</small><input name="raw" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 72"></label>
 <label class="field" data-for="g3">수능 평균 등급 <small>선택 · 국·수·탐</small><input name="suneung" type="number" inputmode="decimal" min="1" max="9" step="0.1" placeholder="예: 5"></label>
 <label class="field" data-for="ged" hidden>검정고시 평균 점수<input name="ged" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 75"></label>
 <label class="field">IELTS 점수<select name="ielts"><option value="">아직 없음</option><option>4.5</option><option>5.0</option><option>5.5</option><option>6.0</option><option>6.5</option><option>7.0</option></select></label>
@@ -317,6 +316,23 @@ def build_hub():
 <label class="chip"><input type="checkbox" name="chem" checked><span>화학</span></label>
 <label class="chip"><input type="checkbox" name="bio" checked><span>생명과학</span></label>
 </fieldset>
+<div class="ucl-box" data-for="school">
+<label class="chip"><input type="checkbox" name="ucl"><span>UCL·KCL도 검토하고 싶어요</span></label>
+<div class="raw-panel" id="raw-panel" hidden>
+<p class="raw-intro">UCL·KCL은 내신 등급 대신 <strong>원점수 평균</strong>을 봅니다. 전체 평균 70% 이상과 함께 화학·생명과학 등 관련 과목도 70% 이상이어야 합니다.</p>
+<div class="raw-upload"><label class="button secondary file-btn">학생부 PDF로 원점수 계산하기<input type="file" id="raw-file" accept="application/pdf,.pdf"></label><span>나이스·정부24에서 내려받은 학교생활기록부 PDF</span></div>
+<p class="privacy"><strong>개인정보 안심</strong> — 파일은 이 기기 안에서만 읽습니다. 서버로 보내거나 저장하지 않으며, 페이지를 닫으면 사라집니다.</p>
+<div id="raw-status" class="raw-status" role="status" hidden></div>
+<div id="raw-result" hidden></div>
+<div class="grid raw-fields">
+<label class="field">전체 원점수 평균 %<input name="raw" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 72"></label>
+<label class="field">화학 평균 %<input name="raw_chem" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 75"></label>
+<label class="field">생명과학 평균 %<input name="raw_bio" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 78"></label>
+<label class="field">수학 평균 %<input name="raw_math" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="예: 70"></label>
+</div>
+<p class="small">PDF가 없으면 직접 입력해도 됩니다. 계산된 값은 자동으로 채워집니다.</p>
+</div>
+</div>
 <div class="grid">
 <label class="field">약사 목표<select name="goal"><option value="kr">한국 약사 면허까지</option><option value="uk">영국 등 해외 약사</option><option value="any">아직 모르겠어요</option></select></label>
 <label class="field">희망 입학<select name="intake"><option value="2027-09">2027년 9월</option><option value="2027-01">2027년 1월</option><option value="2028">2028년 이후</option></select></label>
@@ -399,7 +415,7 @@ def build_hub():
 <div class="hero-cta"><a class="button primary" href="#diagnosis">자가진단 먼저 하기</a><a class="button secondary" href="{KAKAO}" target="_blank" rel="noopener noreferrer">카카오톡으로 바로 문의</a></div></div>
 </div></section>
 '''
-    out += FOOT
+    out += FOOT.replace('</body>', f'<script src="/assets/uk-pharmacy-transcript.js?v={VER}" defer></script>\n</body>')
     return out
 
 # ---------- 대학별 상세 ----------
@@ -516,7 +532,7 @@ def build_detail(p):
 # ---------- 자가진단 데이터 ----------
 
 def build_data():
-    keep = ['slug', 'name', 'uni_ko', 'provider', 'city', 'g2', 'g3', 'sn', 'ged', 'subj', 'subj_g2', 'ielts', 'intakes', 'intake_note', 'mohw', 'gphc', 'total', 'fdn_interview']
+    keep = ['slug', 'name', 'uni_ko', 'provider', 'city', 'g2', 'g3', 'sn', 'ged', 'subj', 'subj_g2', 'ielts', 'intakes', 'intake_note', 'mohw', 'gphc', 'total', 'fdn_interview', 'raw_subj']
     return {'updated': UPDATED, 'fx': FX, 'programs': [{k: p[k] for k in keep if k in p} for p in P]}
 
 

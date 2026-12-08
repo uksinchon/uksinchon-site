@@ -96,7 +96,9 @@ table.kv tr:last-child>*{border-bottom:0}
 
 /* 자가진단 폼 */
 .diag{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 10px 30px rgba(26,46,90,.06);display:grid;gap:18px;margin-top:8px}
-.diag fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.diag{grid-template-columns:minmax(0,1fr)}
+.diag>*,.ucl-box,.raw-panel,#raw-result,.raw-edit{min-width:0}
+.diag fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 .diag legend{font-weight:800;color:var(--navy);margin-bottom:10px;width:100%;padding:0}
 .chip{position:relative;display:inline-flex}
 .chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -144,9 +146,49 @@ table.kv tr:last-child>*{border-bottom:0}
 .r-send h4{color:var(--navy);font-size:19px;margin:0 0 6px}
 .r-send p{font-size:15px}
 
+/* UCL·KCL 원점수 */
+.ucl-box{display:grid;gap:12px}
+.ucl-box[hidden]{display:none}
+.ucl-box>.chip{justify-self:start}
+.raw-panel{border:1.5px dashed #c9d3e3;border-radius:16px;padding:18px;background:#f8fafd;display:grid;gap:12px}
+.raw-panel[hidden]{display:none}
+.raw-intro{margin:0;font-size:15px}
+.raw-upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:14px;color:var(--muted)}
+.file-btn{position:relative;cursor:pointer}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.file-btn:focus-within{outline:3px solid #327bad;outline-offset:2px}
+.privacy{margin:0;font-size:13.5px;color:#1d4d36;background:var(--ok-bg);border-radius:10px;padding:9px 12px}
+.raw-status{font-size:14.5px;border-radius:10px;padding:10px 12px;background:#fff;border:1px solid var(--line)}
+.raw-status.ok{color:var(--ok);border-color:#b7dcc8}
+.raw-status.err{color:#8a2a1a;background:#fff4f1;border-color:#f1c4b8}
+.raw-status.busy{color:var(--navy)}
+.raw-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.raw-stat{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.raw-stat span{display:block;font-size:12.5px;color:var(--muted)}
+.raw-stat b{font-size:20px;color:var(--navy)}
+.raw-stat.ok{border-color:#b7dcc8}.raw-stat.ok b{color:var(--ok)}
+.raw-stat.low{border-color:#f1c4b8}.raw-stat.low b{color:#b4321f}
+table.raw-years{font-size:14px}
+table.raw-years th,table.raw-years td{padding:8px 12px;width:auto}
+table.raw-years thead th{background:var(--cream-2);color:var(--navy)}
+.raw-edit{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.raw-edit summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.raw-edit summary small{font-weight:500;margin-left:6px}
+.raw-edit .table-wrap{margin:10px 0;max-height:420px;overflow:auto}
+table.raw-table{width:100%;border-collapse:collapse;font-size:14px}
+table.raw-table th{background:var(--cream);color:var(--navy);font-size:12.5px;padding:8px 6px;text-align:left;position:sticky;top:0}
+table.raw-table td{padding:4px 4px;border-bottom:1px solid var(--line)}
+table.raw-table input[type=number],table.raw-table input[type=text]{width:100%;min-width:44px;font:inherit;font-size:14px;padding:6px 6px;border:1px solid var(--line);border-radius:8px}
+table.raw-table td:nth-child(4) input{min-width:130px}
+.raw-del{border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:6px}
+.raw-del:hover{color:#b4321f}
+.raw-fields{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 .desktop-break{display:inline}
 @media (max-width:900px){
  .diag .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .raw-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
  .r-grid{grid-template-columns:1fr}
 }
 @media (max-width:640px){
@@ -161,6 +203,10 @@ table.kv tr:last-child>*{border-bottom:0}
  .desktop-break{display:none}
  .diag{padding:18px}
  .diag .grid{grid-template-columns:1fr}
+ .raw-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .raw-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .raw-summary .raw-stat:first-child{grid-column:1/-1}
+ .file-btn{width:100%}
  .diag .button,.hero-cta .button{width:100%}
  .mohw-list{columns:1}
  .timeline li{grid-template-columns:1fr;gap:2px}

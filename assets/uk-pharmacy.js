@@ -116,6 +116,23 @@
     routes.sort(function (a, b) { return RANK[b.st] - RANK[a.st]; });
     var best = routes[0], reasons = [best], st = best.st;
     var sub = subjCheck(p, s); if (sub) { reasons.push(sub); st = 'no'; }
+    if (p.raw_subj && s.stage !== 'ged' && st !== 'no') {
+      var rs = p.raw_subj, useLast = rs.scope === 'last' && s.rawLast && s.rawLast.year;
+      var have = useLast ? { chem: s.rawLast.chem, bio: s.rawLast.bio, math: s.rawLast.math } : { chem: s.rawChem, bio: s.rawBio, math: s.rawMath }, KO = { chem: '화학', bio: '생명과학', math: '수학' };
+      var anyGiven = have.chem != null || have.bio != null || have.math != null;
+      if (!anyGiven) { if (st === 'ok') st = 'check'; reasons.push({ st: 'check', msg: rs.label + ' 필요 — 과목별 원점수를 넣으면 확인돼요' }); }
+      else {
+        var fails = [], unknown = [];
+        rs.need.forEach(function (g) {
+          var vals = g.filter(function (k) { return have[k] != null; });
+          if (!vals.length) unknown.push(g.map(function (k) { return KO[k]; }).join('/'));
+          else if (!vals.some(function (k) { return have[k] >= rs.min; })) fails.push(g.map(function (k) { return KO[k]; }).join('/'));
+        });
+        if (fails.length) { st = 'no'; reasons.push({ st: 'no', msg: (useLast ? s.rawLast.year + '학년 ' : '') + fails.join(', ') + ' 원점수 ' + rs.min + '% 이상 필요' }); }
+        else if (unknown.length) { if (st === 'ok') st = 'check'; reasons.push({ st: 'check', msg: unknown.join(', ') + ' 원점수 확인 필요' }); }
+        else reasons.push({ st: 'ok', msg: (useLast ? s.rawLast.year + '학년 ' : '') + '관련 과목 원점수 ' + rs.min + '% 이상 충족' });
+      }
+    }
     var notes = [];
     if (s.ielts == null) notes.push('IELTS ' + p.ielts.toFixed(1) + ' 이상 준비 필요');
     else if (s.ielts < p.ielts) notes.push('IELTS ' + p.ielts.toFixed(1) + ' 필요 (현재 ' + s.ielts.toFixed(1) + ')');
@@ -136,7 +153,10 @@
     var g = num(f.get('naesin')); s.approx = f.get('scale') === '5' && g != null;
     s.g5 = g; s.g = s.approx ? g5to9(g) : g; s.raw = num(f.get('raw')); s.sn = num(f.get('suneung')); s.ged = num(f.get('ged'));
     s.ielts = num(f.get('ielts')); s.chem = !!f.get('chem'); s.bio = !!f.get('bio'); s.goal = f.get('goal'); s.intake = f.get('intake'); s.budget = num(f.get('budget'));
-    s.scale = f.get('scale');
+    s.scale = f.get('scale'); s.ucl = !!f.get('ucl');
+    s.rawChem = s.ucl ? num(f.get('raw_chem')) : null; s.rawBio = s.ucl ? num(f.get('raw_bio')) : null; s.rawMath = s.ucl ? num(f.get('raw_math')) : null;
+    if (!s.ucl) s.raw = null;
+    s.rawLast = null; if (s.ucl && form.dataset.rawLast) { try { s.rawLast = JSON.parse(form.dataset.rawLast); } catch (e) { } }
     return s;
   }
   function toggleFields() {
@@ -146,7 +166,9 @@
       el.hidden = (k === 'ged' && stage !== 'ged') || (k === 'school' && stage === 'ged') || (k === 'g3' && stage !== 'g3');
     });
   }
-  form.addEventListener('change', function (ev) { if (ev.target.name === 'stage') toggleFields(); });
+  var rawPanel = $('#raw-panel');
+  var syncUcl = function () { if (rawPanel) rawPanel.hidden = !(form.elements.ucl && form.elements.ucl.checked); };
+  form.addEventListener('change', function (ev) { if (ev.target.name === 'stage') toggleFields(); if (ev.target.name === 'ucl') syncUcl(); });
 
   var STAGE = { g2: '고2 수료 예정', g3: '고3·졸업생', ged: '검정고시' };
   var GOAL = { kr: '한국 약사 면허까지', uk: '영국 등 해외 약사', any: '아직 미정' };
@@ -154,7 +176,9 @@
   function profileText(s) {
     var a = [STAGE[s.stage]];
     if (s.stage !== 'ged' && s.g5 != null) a.push('내신 ' + s.g5 + '등급(' + s.scale + '등급제)');
-    if (s.raw != null) a.push('원점수 ' + s.raw + '%');
+    if (s.raw != null) a.push('원점수 평균 ' + s.raw + '%');
+    var rsub = [['화학', s.rawChem], ['생명과학', s.rawBio], ['수학', s.rawMath]].filter(function (x) { return x[1] != null; }).map(function (x) { return x[0] + ' ' + x[1] + '%'; });
+    if (rsub.length) a.push('과목 원점수 ' + rsub.join('·'));
     if (s.stage === 'g3' && s.sn != null) a.push('수능 평균 ' + s.sn + '등급');
     if (s.stage === 'ged' && s.ged != null) a.push('검정고시 ' + s.ged + '점');
     a.push('화학 ' + (s.chem ? 'O' : 'X') + ' · 생명과학 ' + (s.bio ? 'O' : 'X'));
@@ -243,8 +267,9 @@
     var q = new URLSearchParams(location.search), set = false;
     var put = function (name, val) { var el = form.elements[name]; if (!el || val == null || val === '') return; if (el.type === 'checkbox') el.checked = val === '1'; else el.value = val; set = true; };
     var st = q.get('stage'); if (st && STAGE[st]) { var r = form.querySelector('input[name=stage][value=' + st + ']'); if (r) { r.checked = true; set = true; } }
-    ['naesin', 'raw', 'suneung', 'ged', 'scale', 'ielts', 'goal', 'intake', 'budget', 'chem', 'bio'].forEach(function (k) { if (/^[\w.\-]{1,12}$/.test(q.get(k) || '')) put(k, q.get(k)); });
-    toggleFields();
+    ['naesin', 'raw', 'raw_chem', 'raw_bio', 'raw_math', 'suneung', 'ged', 'scale', 'ielts', 'goal', 'intake', 'budget', 'chem', 'bio'].forEach(function (k) { if (/^[\w.\-]{1,12}$/.test(q.get(k) || '')) put(k, q.get(k)); });
+    if (q.get('raw') || q.get('raw_chem') || q.get('focus') === 'ucl' || q.get('focus') === 'kcl') { if (form.elements.ucl) form.elements.ucl.checked = true; }
+    toggleFields(); syncUcl();
     if (set && (q.get('naesin') || q.get('suneung') || q.get('ged'))) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
   })();
 })();
