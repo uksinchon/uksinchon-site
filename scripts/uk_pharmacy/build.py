@@ -375,7 +375,7 @@ def build_hub():
 <div class="grid">
 <label class="field">약사 목표<select name="goal"><option value="kr">한국 약사 면허까지</option><option value="uk">영국 등 해외 약사</option><option value="any">아직 모르겠어요</option></select></label>
 <label class="field">희망 입학<select name="intake"><option value="2027-09">2027년 9월</option><option value="2027-01">2027년 1월</option><option value="2028">2028년 이후</option></select></label>
-<label class="field">학비 총액 예산 <small>생활비 제외</small><select name="budget"><option value="">상관없음</option><option value="150000000">1.5억 원 이하</option><option value="200000000">2억 원 이하</option><option value="250000000">2.5억 원 이하</option><option value="300000000">3억 원 이하</option></select></label>
+<label class="field">학비 총액 예산 <small>생활비 제외</small><select name="budget"><option value="">상관없음</option><option value="200000000">2억 원 이하</option><option value="250000000">2.5억 원 이하</option><option value="300000000">3억 원 이하</option></select></label>
 </div>
 </section>
 
