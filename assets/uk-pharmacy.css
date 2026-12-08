@@ -1,0 +1,171 @@
+/* 영국 약대 가이드 (/uk-pharmacy/) — home.css 위에 얹는 페이지 스타일 */
+.ukp{--ok:#1d7a4f;--ok-bg:#e8f5ee;--chk:#9a5b00;--chk-bg:#fff3df;--no:#8a8f98;--no-bg:#f3f4f6}
+.ukp .narrow{max-width:860px}
+.ukp .crumbs{font-size:13px;color:var(--muted);padding-top:18px}
+.ukp .crumbs a{color:var(--muted);text-decoration:none}
+.ukp .crumbs a:hover{color:var(--navy);text-decoration:underline}
+.ukp .small,.ukp small{font-size:13px;color:var(--muted)}
+.ukp .notice{background:var(--chk-bg);color:#5c3a00;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:15px}
+.ukp .source{font-size:13px;color:var(--muted);margin-top:18px}
+.ukp .source a,.ukp .faq-a a,.ukp .fact-list a,.ukp .consult-box p a,.ukp .author-box a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+
+/* 히어로 */
+.ukp-hero{padding:36px 0 64px;background:linear-gradient(180deg,var(--cream) 0%,#fff 100%)}
+.ukp-hero h1{font-size:44px;margin-bottom:14px}
+.ukp-hero .hero-sub{font-size:19px;color:var(--muted);margin-bottom:26px;max-width:760px}
+.answer-box{background:#fff;border:1px solid var(--line);border-left:5px solid var(--coral);border-radius:16px;padding:22px 26px;max-width:900px;box-shadow:0 8px 28px rgba(26,46,90,.06)}
+.answer-box p{font-size:17px;line-height:1.8}
+.answer-box .answer-label{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--coral);margin-bottom:6px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-note{margin-top:16px;font-size:13px;color:var(--muted)}
+.button.ghost{background:transparent;color:var(--navy);border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 20px}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--cream-2);color:var(--navy);white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.muted{background:var(--no-bg);color:#555b66}
+
+/* 본문 목록 */
+.ukp .section{padding:72px 0}
+.ukp h2{margin-bottom:18px}
+.ukp h3{color:var(--navy);font-size:20px;margin:26px 0 10px}
+.fact-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.fact-list li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 44px;position:relative;font-size:16px}
+.soft .fact-list li{background:#fff}
+.fact-list li::before{content:"";position:absolute;left:18px;top:24px;width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.fact-list.cross li::before{content:"!";width:18px;height:18px;left:14px;top:19px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fact-list strong{color:var(--navy)}
+.ukp .narrow .table-wrap+h2,.ukp .narrow .table-wrap+h3,.ukp .narrow p+h2{margin-top:44px}
+.lead-box{background:var(--cream);border-radius:14px;padding:16px 20px;font-size:16px}
+
+/* 표 */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px;background:#fff}
+table.compare,table.kv{width:100%;border-collapse:collapse;font-size:14.5px}
+table.compare th,table.compare td{padding:14px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.compare thead th{background:var(--navy);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;position:sticky;top:0}
+table.compare tbody th{color:var(--navy);min-width:190px}
+table.compare tbody th a{color:var(--navy);font-weight:800;text-decoration:none}
+table.compare tbody th a:hover{text-decoration:underline}
+table.compare small{display:block;margin-top:3px;font-weight:400}
+table.compare td strong{color:var(--navy);white-space:nowrap}
+table.programs td{min-width:96px}
+table.options td,table.options th{min-width:140px}
+table.compare tbody tr:last-child>*{border-bottom:0}
+table.kv th,table.kv td{padding:13px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.kv th{width:30%;min-width:120px;color:var(--navy);background:var(--cream);font-weight:700}
+table.kv tr:last-child>*{border-bottom:0}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.filters .sort{margin-left:auto;font-size:14px;color:var(--muted)}
+.filters select{margin-left:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:14px}
+
+/* 단계 */
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 62px}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps li:nth-child(n+5)::before{background:var(--coral)}
+.steps strong{display:block;color:var(--navy);font-size:17px}
+.steps span{color:var(--ink);font-size:15px}
+.mohw{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.mohw h3{margin-top:0}
+.mohw-list{columns:2;column-gap:26px;padding-left:18px;margin:0 0 12px;font-size:15px}
+
+/* FAQ */
+.faq-item{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.faq-item summary{cursor:pointer;list-style:none;padding:18px 48px 18px 20px;position:relative}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--coral);font-weight:700}
+.faq-item[open] summary::after{content:"–"}
+.faq-item summary h3{margin:0;font-size:17px;line-height:1.5}
+.faq-a{padding:0 20px 18px;font-size:16px}
+
+/* 작성자·상담 */
+.author-box{display:flex;gap:18px;align-items:flex-start;background:var(--cream);border-radius:18px;padding:20px;margin-bottom:22px}
+.author-box img{width:72px;height:auto;border-radius:12px;flex:none;object-fit:cover}
+.author-box p{font-size:14.5px;margin:0 0 6px}
+.author-box .author-name{font-size:15.5px;color:var(--navy)}
+.author-box .meta{font-size:13px;color:var(--muted)}
+.consult-box{background:var(--navy);color:#fff;border-radius:22px;padding:32px 30px}
+.consult-box h2{color:#fff;font-size:28px;margin-bottom:10px}
+.consult-box p{color:#e5ebf5}
+.consult-box p a{color:#fff}
+.consult-box .button.secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
+.sim-list{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px}
+.sim-list a{display:block;border:1px solid var(--line);border-radius:14px;padding:14px 18px;text-decoration:none;color:var(--ink)}
+.sim-list a:hover{border-color:var(--navy)}
+.sim-list strong{display:block;color:var(--navy)}
+.sim-list span{font-size:14px;color:var(--muted)}
+
+/* 자가진단 폼 */
+.diag{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 10px 30px rgba(26,46,90,.06);display:grid;gap:18px;margin-top:8px}
+.diag fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.diag legend{font-weight:800;color:var(--navy);margin-bottom:10px;width:100%;padding:0}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-block;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:600;color:var(--ink);transition:all .12s}
+.chip input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip input:focus-visible+span{outline:3px solid #327bad;outline-offset:2px}
+.diag .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;color:var(--navy);font-size:14.5px}
+.field[hidden]{display:none}
+.field small{font-weight:500}
+.field input,.field select,.field textarea{font:inherit;font-weight:500;color:var(--ink);padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%}
+.field textarea{font-size:14.5px;line-height:1.6;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--navy)}
+.diag .button{justify-self:start}
+
+/* 결과 */
+.diag-result{margin-top:28px;scroll-margin-top:90px}
+.r-summary{background:var(--navy);color:#fff;border-radius:20px;padding:22px 24px}
+.r-summary h3{color:#fff;margin:4px 0 0;font-size:22px}
+.r-summary small,.r-summary .small{color:#cdd6e6}
+.r-profile{font-size:14px;color:#cdd6e6;margin:0}
+.r-group{font-size:18px;color:var(--navy);margin:28px 0 12px}
+.r-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.r-card{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;background:#fff}
+.r-card.st-ok{border-color:#b7dcc8}
+.r-card.st-check{border-color:#f0d29f}
+.r-card.is-focus{box-shadow:0 0 0 3px var(--coral)}
+.r-card header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.r-card header a{color:var(--navy);text-decoration:none;font-size:16.5px}
+.r-card header a:hover{text-decoration:underline}
+.r-meta{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.r-why{list-style:none;padding:0;margin:0 0 10px;font-size:14.5px;display:grid;gap:3px}
+.r-why .ok{color:var(--ok)}
+.r-why .check{color:var(--chk)}
+.r-why .no{color:#b4321f}
+.r-why .note{color:var(--muted)}
+.r-pick{font-size:13.5px;color:var(--navy);display:flex;gap:6px;align-items:center;cursor:pointer}
+.r-more{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#fff}
+.r-more summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.r-more .r-grid{margin-top:12px}
+.timeline{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.timeline li{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:12px 16px;border-radius:12px;background:var(--cream)}
+.timeline b{color:var(--coral)}
+.r-send{margin-top:28px;border:2px solid var(--coral);border-radius:20px;padding:22px 24px;background:#fff}
+.r-send h4{color:var(--navy);font-size:19px;margin:0 0 6px}
+.r-send p{font-size:15px}
+
+.desktop-break{display:inline}
+@media (max-width:900px){
+ .diag .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .r-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+ .ukp .container{padding:0 16px}
+ .ukp-hero{padding:24px 0 44px}
+ .ukp-hero h1{font-size:30px;letter-spacing:-1px}
+ .ukp-hero .hero-sub{font-size:16.5px}
+ .answer-box{padding:18px}
+ .answer-box p{font-size:16px}
+ .ukp .section{padding:52px 0}
+ .ukp h2{font-size:25px}
+ .desktop-break{display:none}
+ .diag{padding:18px}
+ .diag .grid{grid-template-columns:1fr}
+ .diag .button,.hero-cta .button{width:100%}
+ .mohw-list{columns:1}
+ .timeline li{grid-template-columns:1fr;gap:2px}
+ .author-box{flex-direction:column}
+ .consult-box{padding:24px 20px}
+ .filters .sort{margin-left:0;width:100%}
+ table.kv th{width:auto}
+}

@@ -1,0 +1,3 @@
+// scripts/uk_pharmacy/build.py 가 생성
+export const UK_PHARMACY_PATHS=["/uk-pharmacy/", "/uk-pharmacy/ucl/", "/uk-pharmacy/kcl/", "/uk-pharmacy/nottingham/", "/uk-pharmacy/birmingham/", "/uk-pharmacy/birmingham-kicl/", "/uk-pharmacy/brighton/", "/uk-pharmacy/liverpool/", "/uk-pharmacy/manchester/", "/uk-pharmacy/queens-belfast/", "/uk-pharmacy/newcastle/", "/uk-pharmacy/uea/", "/uk-pharmacy/sunderland/", "/uk-pharmacy/aston/", "/uk-pharmacy/ljmu/", "/uk-pharmacy/huddersfield/", "/uk-pharmacy/bath/", "/uk-pharmacy/sheffield/", "/uk-pharmacy/strathclyde/", "/uk-pharmacy/cardiff/"];
+export const UK_PHARMACY_UPDATED="2026-12-08";
