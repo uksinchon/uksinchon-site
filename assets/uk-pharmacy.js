@@ -197,14 +197,35 @@
     return a.join(' · ');
   }
 
-  function card(r, focus) {
+  var SORTS = [['rec', '추천순'], ['fee', '학비 낮은 순'], ['qs', '대학 명성순'], ['ph', '약대 평가순']];
+  var SORT_NOTE = {
+    rec: '지원 기준 충족 → 한국 약사 인정 → 학비 순으로 정렬했습니다.',
+    fee: '파운데이션 1년 + 본과 4년 학비 총액(장학금 전, 생활비 제외)이 낮은 순입니다.',
+    qs: 'QS 세계 대학 순위 2027 기준입니다. 순위가 없는 대학은 맨 뒤에 둡니다.',
+    ph: '영국 내 약학 순위(Complete University Guide·Guardian·Times) 세 곳의 평균입니다. 신설 약대 등 순위가 없는 곳은 맨 뒤에 둡니다.'
+  };
+  var big = 99999;
+  var CMP = {
+    fee: function (a, b) { return a.p.total - b.p.total; },
+    qs: function (a, b) { return (a.p.qs == null ? big : a.p.qs) - (b.p.qs == null ? big : b.p.qs) || a.p.total - b.p.total; },
+    ph: function (a, b) { return (a.p.ph_avg == null ? big : a.p.ph_avg) - (b.p.ph_avg == null ? big : b.p.ph_avg) || a.p.total - b.p.total; }
+  };
+  function rankChips(p, key) {
+    var qs = p.qs == null ? 'QS 순위 없음' : 'QS 세계 ' + p.qs + (p.qs_plus ? '위~' : '위');
+    var ph = p.ph_avg == null ? '영국 약대 순위 없음' : '영국 약대 평균 ' + (Math.round(p.ph_avg * 10) / 10) + '위';
+    var fee = '학비 총액 ' + won(p.total);
+    var chip = function (k, txt, title) { return '<span class="r-rank' + (key === k ? ' hi' : '') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(txt) + '</span>'; };
+    return '<p class="r-ranks">' + chip('fee', fee) + chip('qs', qs) + chip('ph', ph, p.ph ? 'CUG ' + p.ph[0] + '위 · Guardian ' + p.ph[1] + '위 · Times ' + p.ph[2] + '위' : '') + '</p>';
+  }
+  function card(r, opts) {
     var p = r.p, mark = { ok: '✓', check: '△', no: '✕' };
-    return '<article class="r-card st-' + r.st + (focus ? ' is-focus' : '') + '"><header><a href="/uk-pharmacy/' + p.slug + '/"><strong>' + esc(p.uni_ko) + '</strong></a>' +
+    return '<article class="r-card st-' + r.st + (opts.focus ? ' is-focus' : '') + '"><header><div class="r-title">' + (opts.top ? '<span class="r-top">TOP ' + opts.top + '</span>' : '') + '<a href="/uk-pharmacy/' + p.slug + '/"><strong>' + esc(p.uni_ko) + '</strong></a></div>' +
       '<span class="badge ' + (p.mohw ? 'ok' : 'muted') + '">' + (p.mohw ? '보건복지부 인정' : '복지부 목록 외') + '</span></header>' +
-      '<p class="r-meta">' + esc(p.provider) + ' · ' + esc(p.city) + ' · 개강 ' + p.intakes.map(function (m) { return MON[m]; }).join('·') + ' · 학비 총액 ' + won(p.total) + '</p>' +
+      '<p class="r-meta">' + esc(p.provider) + ' · ' + esc(p.city) + ' · 개강 ' + p.intakes.map(function (m) { return MON[m]; }).join('·') + '</p>' +
+      rankChips(p, opts.sort) +
       '<ul class="r-why">' + r.reasons.map(function (x) { return '<li class="' + x.st + '"><span aria-hidden="true">' + mark[x.st] + '</span> ' + esc(x.msg) + '</li>'; }).join('') +
       r.notes.map(function (x) { return '<li class="note"><span aria-hidden="true">·</span> ' + esc(x) + '</li>'; }).join('') + '</ul>' +
-      '<label class="r-pick"><input type="checkbox" data-pick="' + esc(p.name) + '"' + (focus ? ' checked' : '') + '> 관심 학교로 상담에 포함</label></article>';
+      '<label class="r-pick"><input type="checkbox" data-pick="' + esc(p.name) + '"' + (opts.picked ? ' checked' : '') + '> 관심 학교로 상담에 포함</label></article>';
   }
 
   function roadmap(s, best) {
@@ -222,37 +243,67 @@
       '· 관심 학교: ' + (picks.length ? picks.join(', ') : '추천받고 싶어요'), '· 궁금한 점: ', '', '(uksinchon.com 영국 약대 가이드 · 유입: ' + SOURCE + ')'].join('\n');
   }
 
+  var cur = null;
+  function drawGroups() {
+    var c = cur, key = c.sort, recFn = c.recFn;
+    var sorted = function (arr) { return arr.slice().sort(key === 'rec' ? recFn : function (a, b) { return (a.over - b.over) || CMP[key](a, b); }); };
+    var opts = function (r, i, withTop) { return { focus: r.p.slug === c.focus, picked: c.picks.has(r.p.name), sort: key, top: withTop && key !== 'rec' && i < 3 ? i + 1 : 0 }; };
+    var grid = function (arr, top) { return '<div class="r-grid">' + sorted(arr).map(function (r, i) { return card(r, opts(r, i, top)); }).join('') + '</div>'; };
+    var html = '<p class="r-sort-note">' + esc(SORT_NOTE[key]) + (key !== 'rec' && c.ok.length ? ' 지원 기준 충족 과정 중 이 기준 상위 3곳에 TOP 표시를 했습니다.' : '') + '</p>';
+    if (c.ok.length) html += '<h4 class="r-group">지원 기준 충족 <small>' + c.ok.length + '곳</small></h4>' + grid(c.ok, true);
+    if (c.chk.length) html += '<h4 class="r-group">조건 확인이 필요한 과정 <small>' + c.chk.length + '곳</small></h4>' + grid(c.chk, !c.ok.length);
+    if (c.abroad.length) html += '<details class="r-more"' + (c.open.abroad ? ' open' : '') + ' data-k="abroad"><summary>영국 등 해외 약사가 목표라면 함께 볼 과정 ' + c.abroad.length + '곳 (한국 약사 인정 목록 외)</summary>' + grid(c.abroad, false) + '</details>';
+    if (c.no.length) html += '<details class="r-more"' + (c.open.no ? ' open' : '') + ' data-k="no"><summary>현재 조건으로는 어려운 과정 ' + c.no.length + '곳과 이유</summary>' + grid(c.no, false) + '</details>';
+    $('#r-groups').innerHTML = html;
+    $$('.r-sort button', out).forEach(function (b) { var on = b.getAttribute('data-sort') === key; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function refreshMsg() {
+    var msg = $('#r-msg'); if (!msg || !cur) return;
+    var picks = Array.from(cur.picks), q = msg.value.match(/· 궁금한 점: ([^\n]*)/);
+    msg.value = message(cur.s, picks).replace('· 궁금한 점: ', '· 궁금한 점: ' + (q ? q[1] : ''));
+  }
+  out.addEventListener('change', function (ev) {
+    if (!cur) return;
+    if (ev.target.matches('input[data-pick]')) {
+      var n = ev.target.getAttribute('data-pick');
+      if (ev.target.checked) cur.picks.add(n); else cur.picks.delete(n);
+      $$('input[data-pick]', out).forEach(function (i) { if (i.getAttribute('data-pick') === n) i.checked = ev.target.checked; });
+      refreshMsg();
+    }
+  });
+  out.addEventListener('toggle', function (ev) { if (cur && ev.target.matches && ev.target.matches('details.r-more')) cur.open[ev.target.getAttribute('data-k')] = ev.target.open; }, true);
+  out.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.r-sort button'); if (!b || !cur) return;
+    cur.sort = b.getAttribute('data-sort'); drawGroups();
+    try { if (window.fbq) window.fbq('trackCustom', 'PharmacySort', { sort: cur.sort }); } catch (e) { }
+  });
+
   function render(s, focusSlug) {
     var list = DATA.programs.map(function (p) { return evaluate(p, s); });
     var wantKR = s.goal === 'kr';
-    var sortFn = function (a, b) { return RANK[b.st] - RANK[a.st] || (a.over - b.over) || (b.p.mohw - a.p.mohw) || a.p.total - b.p.total; };
-    var ok = list.filter(function (r) { return r.st === 'ok' && (!wantKR || r.p.mohw); }).sort(sortFn);
-    var chk = list.filter(function (r) { return r.st === 'check' && (!wantKR || r.p.mohw); }).sort(sortFn);
-    var abroad = wantKR ? list.filter(function (r) { return r.st !== 'no' && !r.p.mohw; }).sort(sortFn) : [];
-    var no = list.filter(function (r) { return r.st === 'no'; }).sort(sortFn);
-    var isFocus = function (r) { return r.p.slug === focusSlug; };
+    var recFn = function (a, b) { return RANK[b.st] - RANK[a.st] || (a.over - b.over) || (b.p.mohw - a.p.mohw) || a.p.total - b.p.total; };
+    var ok = list.filter(function (r) { return r.st === 'ok' && (!wantKR || r.p.mohw); });
+    var chk = list.filter(function (r) { return r.st === 'check' && (!wantKR || r.p.mohw); });
+    var abroad = wantKR ? list.filter(function (r) { return r.st !== 'no' && !r.p.mohw; }) : [];
+    var no = list.filter(function (r) { return r.st === 'no'; });
+    var prevSort = cur ? cur.sort : 'rec', prevPicks = cur ? cur.picks : new Set();
+    var focusName = (DATA.programs.filter(function (p) { return p.slug === focusSlug; })[0] || {}).name;
+    if (focusName && !cur) prevPicks.add(focusName);
+    cur = { s: s, focus: focusSlug, recFn: recFn, ok: ok, chk: chk, abroad: abroad, no: no, sort: prevSort, picks: prevPicks, open: {} };
     var html = '<div class="r-summary"><p class="r-profile">' + esc(profileText(s)) + '</p><h3>' +
       (ok.length ? '지원 기준을 충족하는 과정 ' + ok.length + '곳' : '바로 충족하는 과정은 없지만, 확인해 볼 과정이 있습니다') +
       (chk.length ? ' · 조건 확인 ' + chk.length + '곳' : '') + (wantKR ? ' <small>(한국 약사 인정 약대 기준)</small>' : '') + '</h3>' +
       (s.approx ? '<p class="small">5등급제 내신은 9등급제로 근사 환산해 비교했습니다. 학교마다 환산 기준이 달라 상담 시 다시 확인합니다.</p>' : '') + '</div>';
-    if (ok.length) html += '<h4 class="r-group">지원 기준 충족</h4><div class="r-grid">' + ok.map(function (r) { return card(r, isFocus(r)); }).join('') + '</div>';
-    if (chk.length) html += '<h4 class="r-group">조건 확인이 필요한 과정</h4><div class="r-grid">' + chk.map(function (r) { return card(r, isFocus(r)); }).join('') + '</div>';
-    if (abroad.length) html += '<details class="r-more"><summary>영국 등 해외 약사가 목표라면 함께 볼 과정 ' + abroad.length + '곳 (한국 약사 인정 목록 외)</summary><div class="r-grid">' + abroad.map(function (r) { return card(r, isFocus(r)); }).join('') + '</div></details>';
-    if (no.length) html += '<details class="r-more"><summary>현재 조건으로는 어려운 과정 ' + no.length + '곳과 이유</summary><div class="r-grid">' + no.map(function (r) { return card(r, isFocus(r)); }).join('') + '</div></details>';
+    html += '<div class="r-sort" role="group" aria-label="결과 정렬"><span class="r-sort-label">정렬</span>' + SORTS.map(function (x) { return '<button type="button" data-sort="' + x[0] + '" aria-pressed="false">' + x[1] + '</button>'; }).join('') + '</div>';
+    html += '<div id="r-groups"></div>';
     html += '<h4 class="r-group">나의 준비 일정 (' + esc(INTAKE[s.intake]) + ' 입학 기준)</h4>' + roadmap(s, ok.concat(chk));
     html += '<div class="r-send"><h4>이 결과로 신촌점 맞춤 상담 받기</h4><p>관심 학교를 체크하고 궁금한 점을 적어 카카오톡으로 보내 주세요. 신촌점 대표가 직접 확인해 추천 학교·비용·일정을 정리한 맞춤 안내를 드립니다. 아직 아무 정보도 전송되지 않았습니다.</p>' +
       '<label class="field">카카오톡으로 보낼 내용 <small>직접 고칠 수 있어요</small><textarea id="r-msg" rows="8"></textarea></label>' +
       '<div class="hero-cta"><button type="button" class="button primary" id="r-copy">1. 내용 복사</button><a class="button secondary" id="r-kakao" href="' + KAKAO + '" target="_blank" rel="noopener noreferrer">2. 카카오톡 열기 ↗</a><a class="button ghost" href="/counsel/">상담 신청서로 접수</a></div>' +
       '<p class="small" id="r-copy-state" role="status"></p></div>';
     out.innerHTML = html; out.hidden = false;
+    drawGroups(); refreshMsg();
     var msg = $('#r-msg');
-    var refresh = function () {
-      var picks = $$('input[data-pick]:checked', out).map(function (i) { return i.getAttribute('data-pick'); });
-      var cur = msg.value, q = cur.match(/· 궁금한 점: ([^\n]*)/);
-      msg.value = message(s, picks).replace('· 궁금한 점: ', '· 궁금한 점: ' + (q ? q[1] : ''));
-    };
-    refresh();
-    out.addEventListener('change', function (ev) { if (ev.target.matches('input[data-pick]')) refresh(); });
     $('#r-copy').addEventListener('click', function () {
       var state = $('#r-copy-state');
       var done = function () { state.textContent = '복사했어요. 카카오톡 채널 대화창에 붙여넣고 직접 전송해 주세요.'; };

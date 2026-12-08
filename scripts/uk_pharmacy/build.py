@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261208i"
+VER = "20261208k"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -572,9 +572,19 @@ def build_detail(p):
 
 # ---------- 자가진단 데이터 ----------
 
+def ranks(slug):
+    d = D[slug]
+    m = re.search(r'대학\s*\(?\s*(?:공동\s*)?(\d+)\s*(~)?', d.get('qs') or '')
+    qs = {'qs': int(m.group(1)), 'qs_plus': bool(m.group(2))} if m else {'qs': None, 'qs_plus': False}
+    ph = [int(x) for x, _ in re.findall(r'(\d+)\s*위\s*\(\s*(Com|CUG|Guard|Guardian|Times)', d.get('uk_rank') or '')]
+    qs['ph'] = ph if len(ph) == 3 else None
+    qs['ph_avg'] = round(sum(ph) / len(ph), 1) if len(ph) == 3 else None
+    return qs
+
+
 def build_data():
     keep = ['slug', 'name', 'uni_ko', 'provider', 'city', 'g2', 'g3', 'sn', 'ged', 'subj', 'subj_g2', 'ielts', 'intakes', 'intake_note', 'mohw', 'gphc', 'total', 'fdn_interview', 'raw_subj']
-    return {'updated': UPDATED, 'fx': FX, 'programs': [{k: p[k] for k in keep if k in p} for p in P]}
+    return {'updated': UPDATED, 'fx': FX, 'programs': [dict({k: p[k] for k in keep if k in p}, **ranks(p['slug'])) for p in P]}
 
 
 def main():
