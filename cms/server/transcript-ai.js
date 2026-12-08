@@ -76,7 +76,11 @@ async function bump(db, key, ttlMs) {
 
 async function limits(request, env) {
   const db = env.CMS_DB;
-  if (!db) fail(503, 'AI 읽기 사용량 관리를 위한 DB 연결이 없습니다.');
+  if (!db) {
+    // 미리보기 주소(*.pages.dev)는 DB 없이도 시험할 수 있게 한다. 운영 도메인은 반드시 DB로 사용량을 관리한다.
+    if (new URL(request.url).hostname.endsWith('.pages.dev')) { console.log('ukp-ai preview without usage limits'); return; }
+    fail(503, 'AI 읽기 사용량 관리를 위한 DB 연결이 없습니다.');
+  }
   await db.prepare(USAGE_SCHEMA).run();
   const day = new Date().toISOString().slice(0, 10);
   const daily = Number(env.UKP_AI_DAILY_LIMIT) || 300, perIp = Number(env.UKP_AI_IP_LIMIT) || 6;
