@@ -305,9 +305,10 @@
     if (s.years.length) html += '<div class="table-wrap"><table class="kv raw-years"><thead><tr><th scope="col">학년</th><th scope="col">전체</th><th scope="col">화학</th><th scope="col">생명과학</th><th scope="col">수학</th></tr></thead><tbody>' +
       s.years.map(function (y) { return '<tr><th scope="row">' + y.y + '학년</th><td>' + pct(y.all) + '</td><td>' + pct(y.chem) + '</td><td>' + pct(y.bio) + '</td><td>' + pct(y.math) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     html += '<p class="small">UCL은 전체·화학·생명과학 각각 70%, KCL은 전체 70%와 최종 학년(' + (s.last ? s.last + '학년' : '—') + ') 관련 과목 70%를 봅니다. 평균은 원점수를 과목 수로 나눈 단순 평균입니다.</p>';
-    var ocrN = rows.filter(function (r) { return r.ocr; }).length;
+    var ocrN = rows.filter(function (r) { return r.ocr; }).length, aiN = rows.filter(function (r) { return r.ai; }).length;
+    if (aiN) html += '<p class="ocr-note ai"><strong>AI가 읽은 값입니다.</strong> 과목명과 원점수가 성적표와 같은지 한 번 확인해 주세요.' + (rows.some(function (r) { return r.warn; }) ? ' 노란 줄은 과목평균과 차이가 커서 특히 확인이 필요합니다.' : '') + '</p>';
     if (ocrN) html += '<p class="ocr-note"><strong>사진에서 읽은 값은 틀릴 수 있어요.</strong> 아래 과목표를 성적표와 한 줄씩 맞춰 보세요.' + (rows.some(function (r) { return r.warn; }) ? ' 노란 줄은 특히 확인이 필요합니다.' : '') + '</p>';
-    html += '<details class="raw-edit"' + (rows.length && !ocrN ? '' : ' open') + '><summary>읽어 온 과목 ' + s.count + '개 확인·수정 <small>틀린 칸은 직접 고치거나 빼 주세요</small></summary>' +
+    html += '<details class="raw-edit"' + (rows.length && !ocrN && !aiN ? '' : ' open') + '><summary>읽어 온 과목 ' + s.count + '개 확인·수정 <small>틀린 칸은 직접 고치거나 빼 주세요</small></summary>' +
       '<div class="table-wrap"><table class="raw-table"><thead><tr><th scope="col">반영</th><th scope="col">과목</th><th scope="col">원점수</th><th scope="col">단위수</th><th scope="col">학년</th><th scope="col">학기</th><th scope="col"><span class="sr-only">삭제</span></th></tr></thead><tbody>' +
       rows.map(function (r, i) {
         return '<tr data-i="' + i + '"' + (r.warn ? ' class="warn" title="사진 인식 값이 평균과 많이 달라요. 확인해 주세요"' : '') + '><td><input type="checkbox" data-k="on"' + (r.on ? ' checked' : '') + ' aria-label="반영"></td>' +
@@ -392,13 +393,10 @@
       .then(function (lines) { processLines(lines, ctx, out, true); return { mode: 'ocr' }; });
   }
 
-  input.addEventListener('change', function () {
-    var files = Array.prototype.slice.call(input.files || []);
-    if (!files.length) return;
-    if (files.some(function (f) { return f.size > 30 * 1024 * 1024; })) { status('30MB 이하 파일만 올릴 수 있습니다.', 'err'); return; }
+  function runLocal(files) {
     var heic = files.filter(function (f) { return /heic|heif/i.test(f.type) || /\.hei[cf]$/i.test(f.name); });
     var ctx = { year: null, sem: null, cols: null }, out = [], usedOcr = false, failed = [];
-    status('학생부를 읽는 중입니다… (이 기기 안에서만 처리)', 'busy');
+    status('이 기기 안에서 읽는 중입니다…', 'busy');
     var chain = Promise.resolve();
     files.forEach(function (f, i) {
       chain = chain.then(function () {
@@ -408,19 +406,149 @@
           .catch(function (e) { failed.push(f.name + (e && e.message === 'password' ? '(암호 PDF)' : '')); });
       });
     });
-    chain.then(function () {
-      input.value = '';
+    return chain.then(function () {
       if (worker) { worker.terminate(); worker = null; }
       rows = out;
       var tail = failed.length ? ' 읽지 못한 파일: ' + failed.join(', ') + (heic.length ? ' — 아이폰 HEIC 사진은 JPG로 저장하거나 화면 캡처로 올려 주세요.' : '') : '';
-      if (!rows.length) {
-        status('성적표에서 "원점수/과목평균" 칸을 찾지 못했습니다. 성적표 부분이 잘 보이도록 밝은 곳에서 정면으로 다시 찍거나, 아래 표에 직접 넣어 주세요.' + tail, 'err');
-        render(); return;
-      }
+      if (!rows.length) { status('이 기기에서는 성적 칸을 찾지 못했습니다. 위의 "AI로 성적 읽기"를 이용하거나 아래 표에 직접 넣어 주세요.' + tail, 'err'); render(); return; }
       var years = rows.map(function (r) { return r.year; }).filter(Boolean);
       status('과목 ' + rows.length + '개를 읽었습니다' + (years.length ? ' (' + Math.min.apply(null, years) + '~' + Math.max.apply(null, years) + '학년)' : '') +
         (usedOcr ? '. 사진 인식 결과라 표를 꼭 확인해 주세요.' : '. 표에서 틀린 곳이 없는지 확인해 주세요.') + tail, 'ok');
       render(); fillForm(resultEl._stats);
     });
+  }
+
+  /* ---------- AI(Claude)로 읽기: 쪽 고르기 → 동의 → 전송 ---------- */
+  var picker = document.getElementById('raw-picker');
+  var pages = [], pickedFiles = [];
+  var MAX_SEND = 8, LONG = 1568;
+
+  function thumbOf(src, w, h) {
+    var s = 150 / Math.max(w, h), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.7);
+  }
+  function collectPages(files) {
+    pages = [];
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        if (pages.length >= 30) return;
+        var isPdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+        if (!isPdf) {
+          var make = window.createImageBitmap ? createImageBitmap(f, { imageOrientation: 'from-image' }) : Promise.reject(new Error('bitmap'));
+          return make.then(function (bmp) { pages.push({ name: f.name, img: bmp, w: bmp.width, h: bmp.height, grades: null, thumb: thumbOf(bmp, bmp.width, bmp.height) }); },
+            function () { pages.push({ name: f.name, bad: true }); });
+        }
+        return loadPdfJs().then(function (lib) { return f.arrayBuffer().then(function (buf) { return lib.getDocument({ data: new Uint8Array(buf), cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, isEvalSupported: false }).promise; }); })
+          .then(function (pdf) {
+            var c2 = Promise.resolve();
+            for (var n = 1; n <= pdf.numPages && n <= 30; n++) (function (n) {
+              c2 = c2.then(function () { return pdf.getPage(n); }).then(function (page) {
+                return page.getTextContent().then(function (tc) {
+                  var txt = tc.items.map(function (i) { return i.str; }).join('');
+                  var vp = page.getViewport({ scale: 150 / Math.max(page.getViewport({ scale: 1 }).width, page.getViewport({ scale: 1 }).height) });
+                  var c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+                  return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () {
+                    pages.push({ name: f.name + ' ' + n + '쪽', page: page, grades: txt.replace(/\s/g, '').length > 20 ? /원점수|교과학습발달/.test(txt.replace(/\s/g, '')) : null, thumb: c.toDataURL('image/jpeg', 0.7) });
+                  });
+                });
+              });
+            })(n);
+            return c2;
+          }, function () { pages.push({ name: f.name, bad: true }); });
+      });
+    });
+    return chain.then(function () {
+      var known = pages.some(function (p) { return p.grades === true; });
+      pages.forEach(function (p) { p.on = !p.bad && (known ? p.grades === true : pages.length <= MAX_SEND); });
+      var on = pages.filter(function (p) { return p.on; });
+      on.slice(MAX_SEND).forEach(function (p) { p.on = false; });
+    });
+  }
+  function drawPicker() {
+    var good = pages.filter(function (p) { return !p.bad; }), n = pages.filter(function (p) { return p.on; }).length;
+    var auto = pages.some(function (p) { return p.grades === true; });
+    picker.innerHTML = '<p class="pick-head"><strong>성적이 있는 쪽을 골라 주세요</strong> <span>' + n + '/' + MAX_SEND + '쪽 선택</span></p>' +
+      (auto ? '<p class="small">"원점수"가 있는 쪽을 자동으로 골랐습니다. 이름·주민번호가 있는 첫 쪽 등은 보내지 않아도 됩니다.</p>' : '<p class="small">교과학습발달상황(원점수/과목평균 표)이 보이는 쪽만 골라 주세요. 이름·주민번호가 있는 쪽은 빼는 것을 권합니다.</p>') +
+      '<div class="pick-grid">' + pages.map(function (p, i) {
+        if (p.bad) return '<div class="pick bad"><span>' + esc(p.name) + '<br>읽을 수 없는 파일</span></div>';
+        return '<label class="pick' + (p.on ? ' on' : '') + '"><input type="checkbox" data-pg="' + i + '"' + (p.on ? ' checked' : '') + '><img src="' + p.thumb + '" alt="' + esc(p.name) + '">' +
+          '<span>' + esc(p.name.length > 18 ? '…' + p.name.slice(-16) : p.name) + (p.grades ? ' · 성적' : '') + '</span></label>';
+      }).join('') + '</div>' +
+      '<label class="consent"><input type="checkbox" id="ai-consent"><span>고른 쪽의 이미지를 성적 추출을 위해 <strong>Anthropic(미국)의 AI 서비스(Claude)</strong>로 전송하는 데 동의합니다. 전송된 이미지와 결과는 저장하지 않으며 AI 학습에 쓰이지 않습니다. <a href="/counsel/privacy.html#ai" target="_blank" rel="noopener">자세히</a></span></label>' +
+      '<div class="pick-actions"><button type="button" class="button primary" id="ai-go" disabled>AI로 성적 읽기</button><button type="button" class="button ghost" id="local-go">AI 없이 이 기기에서만 읽기</button></div>';
+    picker.hidden = !good.length && !pages.length;
+    syncGo();
+  }
+  function syncGo() {
+    var go = document.getElementById('ai-go'), c = document.getElementById('ai-consent');
+    if (go) go.disabled = !(c && c.checked && pages.some(function (p) { return p.on; }));
+  }
+  function pageJpeg(p) {
+    if (p.img) {
+      var s = Math.min(1, LONG / Math.max(p.w, p.h)), c = document.createElement('canvas');
+      c.width = Math.round(p.w * s); c.height = Math.round(p.h * s);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(p.img, 0, 0, c.width, c.height);
+      return Promise.resolve(c.toDataURL('image/jpeg', 0.85));
+    }
+    var v1 = p.page.getViewport({ scale: 1 }), v = p.page.getViewport({ scale: LONG / Math.max(v1.width, v1.height) });
+    var c2 = document.createElement('canvas'); c2.width = v.width; c2.height = v.height;
+    var g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, c2.width, c2.height);
+    return p.page.render({ canvasContext: g2, viewport: v }).promise.then(function () { return c2.toDataURL('image/jpeg', 0.85); });
+  }
+  function sendAi() {
+    var chosen = pages.filter(function (p) { return p.on; });
+    var go = document.getElementById('ai-go'); if (go) go.disabled = true;
+    status('AI가 성적표를 읽는 중입니다… 보통 5~20초 걸립니다.', 'busy');
+    return Promise.all(chosen.map(pageJpeg)).then(function (urls) {
+      return fetch('/api/uk-pharmacy/transcript', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ consent: true, images: urls.map(function (u) { return { media_type: 'image/jpeg', data: u.split(',')[1] }; }) })
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) { if (!res.ok) throw new Error(d.error || ('오류 ' + res.status)); return d; });
+    }).then(function (d) {
+      rows = (d.rows || []).map(function (r) {
+        return { year: r.year, sem: r.sem, group: r.group || '', subject: r.subject, units: r.units, raw: r.raw, avg: r.avg, sd: r.sd, on: true, ai: true,
+          warn: r.sd != null && r.avg != null ? Math.abs(r.raw - r.avg) > 4 * Math.max(r.sd, 3) : false };
+      });
+      if (!rows.length) { status('AI가 원점수가 있는 과목을 찾지 못했습니다. 성적표 쪽을 골랐는지 확인하거나 아래 표에 직접 넣어 주세요.' + (d.notes ? ' (' + esc(d.notes) + ')' : ''), 'err'); render(); return; }
+      var years = rows.map(function (r) { return r.year; }).filter(Boolean);
+      status('AI가 과목 ' + rows.length + '개를 읽었습니다' + (years.length ? ' (' + Math.min.apply(null, years) + '~' + Math.max.apply(null, years) + '학년)' : '') + '. 성적표와 한 번 맞춰 보세요.' + (d.notes ? ' 참고: ' + esc(d.notes) : ''), 'ok');
+      render(); fillForm(resultEl._stats);
+    }).catch(function (e) {
+      status(esc(e.message || '전송에 실패했습니다.') + ' <button type="button" class="linkish" id="local-go2">이 기기에서만 읽기로 시도</button>', 'err');
+    }).then(syncGo);
+  }
+  picker && picker.addEventListener('change', function (ev) {
+    var i = ev.target.getAttribute('data-pg');
+    if (i != null) {
+      var p = pages[+i];
+      if (ev.target.checked && pages.filter(function (q) { return q.on; }).length >= MAX_SEND) { ev.target.checked = false; status('한 번에 ' + MAX_SEND + '쪽까지 보낼 수 있습니다.', 'err'); return; }
+      p.on = ev.target.checked; ev.target.closest('.pick').classList.toggle('on', p.on);
+      var head = picker.querySelector('.pick-head span'); if (head) head.textContent = pages.filter(function (q) { return q.on; }).length + '/' + MAX_SEND + '쪽 선택';
+    }
+    syncGo();
+  });
+  picker && picker.addEventListener('click', function (ev) {
+    if (ev.target.id === 'ai-go') sendAi();
+    if (ev.target.id === 'local-go') runLocal(pickedFiles);
+  });
+  statusEl.addEventListener('click', function (ev) { if (ev.target.id === 'local-go2') runLocal(pickedFiles); });
+
+  input.addEventListener('change', function () {
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) return;
+    if (files.some(function (f) { return f.size > 30 * 1024 * 1024; })) { status('30MB 이하 파일만 올릴 수 있습니다.', 'err'); return; }
+    pickedFiles = files; input.value = '';
+    status('파일을 여는 중입니다… (아직 아무것도 전송되지 않았습니다)', 'busy');
+    collectPages(files).then(function () {
+      if (!picker) return runLocal(files);
+      drawPicker();
+      status('', '');
+      picker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }).catch(function () { status('파일을 열지 못했습니다. 다른 파일로 다시 시도해 주세요.', 'err'); });
   });
 })();

@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261208f"
+VER = "20261208h"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -320,8 +320,9 @@ def build_hub():
 <label class="chip"><input type="checkbox" name="ucl"><span>UCL·KCL도 검토하고 싶어요</span></label>
 <div class="raw-panel" id="raw-panel" hidden>
 <p class="raw-intro">UCL·KCL은 내신 등급 대신 <strong>원점수 평균</strong>을 봅니다. 전체 평균 70% 이상과 함께 화학·생명과학 등 관련 과목도 70% 이상이어야 합니다.</p>
-<div class="raw-upload"><label class="button secondary file-btn">학생부 PDF·사진으로 원점수 계산하기<input type="file" id="raw-file" accept="application/pdf,.pdf,image/*" multiple></label><span>나이스·정부24 PDF가 가장 정확합니다. 스캔 PDF나 성적표 사진(JPG·PNG, 여러 장 가능)도 읽을 수 있어요.</span></div>
-<p class="privacy"><strong>개인정보 안심</strong> — 파일은 이 기기 안에서만 읽습니다. 서버로 보내거나 저장하지 않으며, 페이지를 닫으면 사라집니다.</p>
+<div class="raw-upload"><label class="button secondary file-btn">학생부 PDF·사진 올리기<input type="file" id="raw-file" accept="application/pdf,.pdf,image/*" multiple></label><span>나이스·정부24 PDF가 가장 정확합니다. 스캔 PDF나 성적표 사진(JPG·PNG, 여러 장 가능)도 읽을 수 있어요.</span></div>
+<p class="privacy"><strong>개인정보 안심</strong> — 파일을 올려도 바로 전송되지 않습니다. 성적이 있는 쪽만 골라, 동의한 경우에만 AI로 보내 읽고 저장하지 않습니다. "이 기기에서만 읽기"를 고르면 아무것도 전송되지 않습니다.</p>
+<div id="raw-picker" class="raw-picker" hidden></div>
 <div id="raw-status" class="raw-status" role="status" hidden></div>
 <div id="raw-result" hidden></div>
 <div class="grid raw-fields">

@@ -158,6 +158,24 @@ table.kv tr:last-child>*{border-bottom:0}
 .file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .file-btn:focus-within{outline:3px solid #327bad;outline-offset:2px}
 .privacy{margin:0;font-size:13.5px;color:#1d4d36;background:var(--ok-bg);border-radius:10px;padding:9px 12px}
+.raw-picker{background:#fff;border:1.5px solid var(--navy);border-radius:14px;padding:14px;display:grid;gap:10px;min-width:0}
+.raw-picker[hidden]{display:none}
+.pick-head{margin:0;display:flex;justify-content:space-between;gap:10px;color:var(--navy)}
+.pick-head span{font-size:14px;color:var(--muted)}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:360px;overflow:auto}
+.pick{position:relative;display:flex;flex-direction:column;gap:4px;border:2px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;background:#fff}
+.pick.on{border-color:var(--coral);box-shadow:0 0 0 2px rgba(232,67,43,.15)}
+.pick input{position:absolute;top:8px;left:8px;width:18px;height:18px;accent-color:var(--coral)}
+.pick img{width:100%;height:auto;border-radius:6px;background:#f3f4f6}
+.pick span{font-size:12px;color:var(--muted);line-height:1.3;word-break:break-all}
+.pick.bad{cursor:default;opacity:.6;min-height:80px;align-items:center;justify-content:center;text-align:center}
+.consent{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.6;background:var(--cream);border-radius:10px;padding:10px 12px;cursor:pointer}
+.consent input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:var(--navy)}
+.consent a{color:var(--navy);text-decoration:underline}
+.pick-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick-actions .button[disabled]{opacity:.45;cursor:not-allowed}
+.linkish{border:0;background:none;color:var(--navy);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.ocr-note.ai{background:#eef3fb;color:var(--navy)}
 .raw-status{font-size:14.5px;border-radius:10px;padding:10px 12px;background:#fff;border:1px solid var(--line)}
 .raw-status.ok{color:var(--ok);border-color:#b7dcc8}
 .raw-status.err{color:#8a2a1a;background:#fff4f1;border-color:#f1c4b8}
@@ -210,6 +228,7 @@ table.raw-table td:nth-child(3) input{min-width:58px;font-weight:700}
  .raw-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
  .raw-summary .raw-stat:first-child{grid-column:1/-1}
  .file-btn{width:100%}
+ .pick-actions .button{width:100%}
  .diag .button,.hero-cta .button{width:100%}
  .mohw-list{columns:1}
  .timeline li{grid-template-columns:1fr;gap:2px}
