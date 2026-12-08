@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261208p"
+VER = "20261208q"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -110,7 +110,7 @@ def living(s):
     except ValueError: return s or '—'
 
 def mohw_badge(p):
-    return '<span class="badge ok">보건복지부 인정</span>' if p['mohw'] else '<span class="badge muted">복지부 목록 외</span>'
+    return '<span class="badge ok">보건복지부 인정</span>' if p['mohw'] else '<span class="badge review">인정심사 필요</span>'
 
 def gphc(p):
     return 'GPhC 인증' if p['gphc'] == 'full' else 'GPhC 잠정 인증(신설 약대)'
@@ -224,7 +224,9 @@ def build_hub():
         ('화학을 배우지 않았는데 지원할 수 있나요?',
          f"화학을 필수로 보는 과정(UCL, KCL, 버밍엄 등)은 어렵지만, 생명과학만 이수했거나 과학 과목 전반을 보는 과정도 있습니다. 화학 미이수 시에도 지원 기준상 가능한 곳은 {len(no_chem)}곳({names(no_chem)})입니다. 파운데이션에서 화학을 다시 배우지만, 본과 진학 시 화학 성적 기준이 높게 걸리는 경우가 많아 미리 준비하는 것이 좋습니다."),
         ('영국 약대를 졸업하면 한국 약사가 될 수 있나요?',
-         f"보건복지부 장관이 인정한 외국 약대를 졸업하고 그 나라 약사 면허를 받은 사람은 한국 약사 예비시험에 응시할 수 있고, 예비시험에 합격하면 약사 국가시험을 볼 수 있습니다. 영국은 {R['mohw_date'].replace('-', '.')} 기준 16개 대학이 인정 목록에 있습니다. 영국 약사 면허는 약대 4년 졸업 후 1년간의 현지 수련(Foundation training)과 GPhC 등록시험 합격으로 받습니다. <a href=\"#license\">단계별 경로 보기</a>"),
+         f"보건복지부 장관이 인정한 외국 약대를 졸업하고 그 나라 약사 면허를 받은 사람은 한국 약사 예비시험에 응시할 수 있고, 예비시험에 합격하면 약사 국가시험을 볼 수 있습니다. 영국은 {R['mohw_date'].replace('-', '.')} 기준 16개 대학이 인정 목록에 있고, 목록에 없는 대학도 국시원 외국학교 인정심사를 통과하면 같은 시험에 응시할 수 있습니다. 영국 약사 면허는 약대 4년 졸업 후 1년간의 현지 수련(Foundation training)과 GPhC 등록시험 합격으로 받습니다. <a href=\"#license\">단계별 경로 보기</a>"),
+        ('보건복지부 인정 목록에 없는 영국 약대를 나오면 한국 약사가 될 수 없나요?',
+         "될 수 있습니다. 목록에 없는 대학을 졸업했더라도 영국 약사 면허를 받은 뒤 한국보건의료인국가시험원(국시원)에 '외국학교 인정심사'를 신청해 인정을 받으면 약사 예비시험과 국가시험에 응시할 수 있습니다. 인정심사는 매년 국시원 공지에 따라 신청하며, 학위증·성적증명서·면허증(아포스티유 후 번역공증), 교육과정 자료 등을 냅니다. 목록에 있는 대학은 이 심사가 면제되어 바로 예비시험을 준비할 수 있다는 점이 차이입니다. <a href=\"#recognition\">인정심사 절차 보기</a>"),
         ('영국 약대 유학 비용은 총 얼마나 드나요?',
          f"파운데이션 1년과 본과 4년 학비를 합하면 과정에 따라 {gbp(totals[0])}~{gbp(totals[-1])}({krw(totals[0])}~{krw(totals[-1])}, 1파운드=1,800원 가정)입니다. 보건복지부 인정 약대로 이어지는 과정만 보면 {krw(mtot[0])}~{krw(mtot[-1])}이며, 생활비와 기숙사비(주 £85~£405)는 별도입니다. 장학금은 과정에 따라 연 £2,000~£10,000 수준까지 있습니다."),
         ('영어 점수가 없는데 지원할 수 있나요?',
@@ -393,13 +395,24 @@ def build_hub():
 <li><strong>약대 MPharm 4년</strong><span>GPhC(영국 약사 규제기관)가 인증한 4년제 약학 석사 통합 과정입니다.</span></li>
 <li><strong>영국 현지 수련(Foundation training) 52주</strong><span>졸업 후 약국·병원에서 1년간 유급 수련을 합니다. 수련처는 지원·선발로 정해지며, 졸업 후 체류 비자 조건도 함께 확인해야 합니다.</span></li>
 <li><strong>GPhC 등록시험 합격 → 영국 약사 등록</strong><span>여기까지 마치면 영국에서 약사로 일할 수 있습니다.</span></li>
-<li><strong>한국 약사 예비시험</strong><span>보건복지부 장관이 인정한 외국 약대를 졸업하고 그 나라 약사 면허를 받은 사람이 응시합니다. 약학 기초 과목 시험으로, 만점의 60% 이상 득점해야 합격합니다(한국보건의료인국가시험원 시행).</span></li>
+<li><strong>한국 약사 예비시험</strong><span>보건복지부 장관이 인정한 외국 약대를 졸업하고 그 나라 약사 면허를 받은 사람이 응시합니다. 인정 목록에 없는 대학이면 이 전에 국시원 외국학교 인정심사를 먼저 통과해야 합니다(아래 참고). 약학 기초 과목 시험으로, 만점의 60% 이상 득점해야 합격합니다(한국보건의료인국가시험원 시행).</span></li>
 <li><strong>한국 약사 국가시험</strong><span>예비시험 합격 후 국가시험에 합격하면 한국 약사 면허를 받습니다.</span></li>
 </ol>
 <div class="mohw"><h3>보건복지부 인정 영국 약대 ({R['mohw_date'].replace('-', '.')} 기준, 16곳)</h3>
 <ul class="mohw-list">{mohw_items}</ul>
-<p class="small">인정 여부는 바뀔 수 있어 입학 전 최신 목록으로 다시 확인합니다. 이 페이지의 {len(P)}개 과정 중 {len(mohw)}곳이 인정 대학으로 이어지며, 나머지 과정은 영국 등 해외에서 약사로 일할 계획이라면 검토할 수 있습니다.</p></div>
-<p class="source">출처: <a href="https://www.law.go.kr/법령/약사법" target="_blank" rel="noopener noreferrer">약사법 제3조(약사 면허)</a> · <a href="https://www.kuksiwon.or.kr/" target="_blank" rel="noopener noreferrer">한국보건의료인국가시험원</a> · <a href="https://www.pharmacyregulation.org/pharmacists/registering-pharmacist/uk-qualified-pharmacist-registration" target="_blank" rel="noopener noreferrer">GPhC, UK qualified pharmacist registration</a> · <a href="https://www.prospects.ac.uk/jobs-and-work-experience/job-sectors/science-and-pharmaceuticals/pharmacy-courses/" target="_blank" rel="noopener noreferrer">Prospects, Pharmacy courses</a> · 보건복지부 인정 외국대학 현황({R['mohw_date'].replace('-', '.')})</p>
+<p class="small">인정 여부는 바뀔 수 있어 입학 전 최신 목록으로 다시 확인합니다. 이 페이지의 {len(P)}개 과정 중 {len(mohw)}곳이 인정 대학으로 이어지고, 나머지 {len(P)-len(mohw)}곳은 졸업 후 외국학교 인정심사를 거쳐 응시할 수 있습니다.</p></div>
+<div class="mohw recog" id="recognition"><h3>인정 목록에 없는 영국 약대라면? — 외국학교 인정심사</h3>
+<p>목록에 없다고 한국 약사가 될 수 없는 것은 아닙니다. 졸업한 대학이 「보건의료인국가시험 응시자격 관련 외국 학교 등 인정기준」(보건복지부 고시)에 맞는지 국시원이 심사하고, 인정을 받으면 목록 대학 졸업자와 똑같이 예비시험과 국가시험에 응시합니다.</p>
+<ol class="recog-steps">
+<li><strong>신청</strong> 영국 약사 면허 취득 후 국시원에 외국학교 인정심사를 개별 신청합니다. 신청 기간은 매년 국시원 공지로 안내되며(2026년도 안내는 1월 26일 공지), 마감일은 해마다 달라질 수 있습니다.</li>
+<li><strong>심사·승인</strong> 국시원 외국학교 인정심사위원회가 심의해 보건복지부에 보고하고, 보건복지부가 결과를 승인합니다.</li>
+<li><strong>결과 통보</strong> 불인정 통보를 받으면 30일 이내에 반증 서류를 갖춰 재심의를 신청할 수 있습니다.</li>
+<li><strong>예비시험 → 국가시험 → 면허</strong> 인정 후에는 목록 대학 졸업자와 같은 절차입니다.</li>
+</ol>
+<p><strong>주요 제출 서류</strong> — 학위증, 성적증명서, 면허증(이 세 가지는 아포스티유 확인 후 우리말 번역공증), 교육과정·교수요목, 학칙·학교 안내서, 면허제도 관련 증빙, 출입국사실증명서, 국시원 서식(외국학교 인정신청서, 기초현황표 등).</p>
+<p class="small">인정 목록은 이렇게 심사를 통과한 대학이 더해지며 늘어납니다. 언론 보도(2024년)에 따르면 국시원 관계자는 영국 약대가 인정심사에서 탈락한 사례는 없었다고 밝혔지만, 과거 결과가 앞으로의 인정을 보장하지는 않습니다. 인정 유효기간, 심사 비용 등 세부 기준은 최신 고시와 국시원 공지로 확인합니다(문의 국시원 1544-4244).</p>
+</div>
+<p class="source">출처: <a href="https://www.law.go.kr/법령/약사법" target="_blank" rel="noopener noreferrer">약사법 제3조(약사 면허)</a> · <a href="https://www.kuksiwon.or.kr/" target="_blank" rel="noopener noreferrer">한국보건의료인국가시험원</a> · <a href="https://www.pharmacyregulation.org/pharmacists/registering-pharmacist/uk-qualified-pharmacist-registration" target="_blank" rel="noopener noreferrer">GPhC, UK qualified pharmacist registration</a> · <a href="https://www.prospects.ac.uk/jobs-and-work-experience/job-sectors/science-and-pharmaceuticals/pharmacy-courses/" target="_blank" rel="noopener noreferrer">Prospects, Pharmacy courses</a> · 보건복지부 인정 외국대학 현황({R['mohw_date'].replace('-', '.')}) · <a href="https://www.mohw.go.kr/menu.es?mid=a10702020300" target="_blank" rel="noopener noreferrer">보건복지부, 외국학교 졸업자의 보건의료인국가시험 응시절차</a> · <a href="https://www.kuksiwon.or.kr/subcnt/c_2009/6/view.do?seq=7" target="_blank" rel="noopener noreferrer">국시원, 약사 외국학교 졸업자 안내</a> · <a href="https://mohw.go.kr/board.es?act=view&amp;bid=0026&amp;list_no=1486337&amp;mid=a10409020000" target="_blank" rel="noopener noreferrer">보건복지부 고시 제2025-99호</a> · <a href="https://www.dizzotv.com/site/data/html_dir/2024/08/05/2024080580094.html" target="_blank" rel="noopener noreferrer">디지틀조선TV(2024.8.5)</a></p>
 </div></section>
 
 <section class="section" id="compare" aria-labelledby="compare-title"><div class="container">
@@ -413,7 +426,7 @@ def build_hub():
 <label class="sort">정렬 <select id="compare-sort"><option value="default">인정 대학 → 학비 순</option><option value="total">학비 낮은 순</option><option value="g3">내신 기준 넓은 순</option></select></label>
 </div>
 <div class="table-wrap"><table class="compare programs" id="compare-table">
-<thead><tr><th scope="col">대학 · 운영</th><th scope="col">한국 약사 인정</th><th scope="col">개강</th><th scope="col">고3 내신</th><th scope="col">수능</th><th scope="col">고2 수료</th><th scope="col">필수 과목</th><th scope="col">입학 영어</th><th scope="col">학비 총액</th></tr></thead>
+<thead><tr><th scope="col">대학 · 운영</th><th scope="col">한국 약사 경로</th><th scope="col">개강</th><th scope="col">고3 내신</th><th scope="col">수능</th><th scope="col">고2 수료</th><th scope="col">필수 과목</th><th scope="col">입학 영어</th><th scope="col">학비 총액</th></tr></thead>
 <tbody>
 {table}
 </tbody></table></div>
@@ -466,14 +479,14 @@ def build_detail(p):
     others = sorted([q for q in P if q['slug'] != p['slug']], key=lambda q: (q['mohw'] != p['mohw'], abs(q['total'] - p['total'])))[:3]
     lic = (f"{p['full']}는 보건복지부 장관 인정 외국대학 목록({R['mohw_date'].replace('-', '.')} 기준)에 포함되어 있어, 졸업 후 영국 약사 면허를 받으면 한국 약사 예비시험에 응시할 수 있습니다."
            if p['mohw'] else
-           f"{p['full']}는 보건복지부 장관 인정 외국대학 목록({R['mohw_date'].replace('-', '.')} 기준)에 없어, 졸업 후 한국 약사 예비시험 응시 자격이 인정되지 않을 수 있습니다. 영국 등 해외에서 약사로 일할 계획이라면 검토할 수 있는 과정입니다.")
+           f"{p['full']}는 보건복지부 장관 인정 외국대학 목록({R['mohw_date'].replace('-', '.')} 기준)에 아직 없습니다. 목록에 없는 대학도 졸업 후 영국 약사 면허를 받고 한국보건의료인국가시험원(국시원)에 '외국학교 인정심사'를 신청해 인정을 받으면 약사 예비시험과 국가시험에 응시할 수 있습니다. 다만 인정심사는 매년 국시원 공지에 따라 정해진 기간에 신청하고, 서류 준비와 심사 기간이 추가로 들며, 결과가 보장되지는 않습니다.")
     if p['gphc'] == 'provisional':
         lic += ' 또한 신설 약대로 GPhC 잠정 인증 단계이므로, 졸업 시점의 인증 완료 여부를 확인해야 합니다.'
     g2 = g_text(p['g2'], 'g2')
     answer = (f"{p['uni_ko']} 약대(MPharm)는 {p['provider']} 파운데이션 과정 '{d.get('fdn_name','').lstrip('* ').split(chr(10))[0]}'(1년)을 거쳐 진학할 수 있습니다. "
               f"한국 학생은 고3 내신 기준 {g_text(p['g3'])}, 수능 {sn_text(p['sn'])}, 고2 수료 {g2}로 지원할 수 있고, 파운데이션 입학 영어는 IELTS {p['ielts']} 이상입니다. "
               f"학비 총액(파운데이션 1년 + 본과 4년, 생활비 제외)은 약 {gbp(p['total'])}({krw(p['total'])}, 1파운드=1,800원 가정)입니다. ")
-    answer += '보건복지부 인정 약대로, 한국 약사 면허 경로가 열려 있습니다.' if p['mohw'] else '보건복지부 인정 목록 밖의 약대라 한국 약사 면허보다는 영국 등 해외 약사를 목표로 할 때 맞습니다.'
+    answer += '보건복지부 인정 약대로, 한국 약사 면허 경로가 열려 있습니다.' if p['mohw'] else '보건복지부 인정 목록에는 아직 없어, 한국 약사 면허를 원하면 졸업 후 국시원 외국학교 인정심사를 먼저 거쳐야 합니다.'
     faqs = [
         (f"{p['name']} 약대 파운데이션은 내신 몇 등급까지 지원할 수 있나요?",
          f"신촌점 정리 기준 고3(졸업) 내신은 {g_text(p['g3'])}, 고2 수료는 {g2}입니다. 필수 과목은 {subj_text(p)}입니다. 세부 조건: {e(d.get('req_g3','').replace(chr(10),' '))}"),
@@ -489,11 +502,11 @@ def build_detail(p):
     page_ld = {"@context": "https://schema.org", "@type": "WebPage", "name": f"{p['uni_ko']} 약대 파운데이션 가이드", "dateModified": UPDATED, "author": AUTHOR, "publisher": ORG, "inLanguage": "ko-KR"}
     path = f"/uk-pharmacy/{p['slug']}/"
     title = f"{p['uni_ko']} 약대 파운데이션: 한국 학생 입학 조건·학비·약사 면허 (2027) | 영국유학센터 신촌점"
-    desc = f"{p['uni_ko']} 약대 진학 파운데이션 — 고3 내신 {g_text(p['g3'])}, 수능 {sn_text(p['sn'])}, IELTS {p['ielts']}, 학비 총액 {krw(p['total'])}. " + ('보건복지부 인정 약대.' if p['mohw'] else '보건복지부 인정 목록 외.')
+    desc = f"{p['uni_ko']} 약대 진학 파운데이션 — 고3 내신 {g_text(p['g3'])}, 수능 {sn_text(p['sn'])}, IELTS {p['ielts']}, 학비 총액 {krw(p['total'])}. " + ('보건복지부 인정 약대.' if p['mohw'] else '보건복지부 인정 목록 외 — 한국 약사는 졸업 후 외국학교 인정심사 필요.')
     out = head(title, desc, path, [page_ld, course, faq_ld(faqs), crumbs([('홈', '/'), ('영국 약대 가이드', '/uk-pharmacy/'), (p['uni_ko'], path)])])
     note = f"<p class=\"notice\">{e(p['intake_note'])}</p>" if p.get('intake_note') else ''
     rows = lambda pairs: ''.join(f'<tr><th scope="row">{e(k)}</th><td>{v}</td></tr>' for k, v in pairs)
-    sims = ''.join(f"<li><a href=\"/uk-pharmacy/{q['slug']}/\"><strong>{e(q['uni_ko'])}</strong><span>{'인정 약대' if q['mohw'] else '목록 외'} · 학비 {krw(q['total'])} · 고3 {e(g_text(q['g3']))}</span></a></li>" for q in others)
+    sims = ''.join(f"<li><a href=\"/uk-pharmacy/{q['slug']}/\"><strong>{e(q['uni_ko'])}</strong><span>{'인정 약대' if q['mohw'] else '인정심사 필요'} · 학비 {krw(q['total'])} · 고3 {e(g_text(q['g3']))}</span></a></li>" for q in others)
     out += f'''
 <nav class="container crumbs" aria-label="현재 위치"><a href="/">홈</a> › <a href="/uk-pharmacy/">영국 약대 가이드</a> › <span>{e(p['name'])}</span></nav>
 <section class="ukp-hero detail"><div class="container">
@@ -509,7 +522,7 @@ def build_detail(p):
 <section class="section"><div class="container narrow">
 <h2>한눈에 보기</h2>
 <div class="table-wrap"><table class="kv"><tbody>
-{rows([('고3·졸업생 내신', e(g_text(p['g3']))), ('수능', e(sn_text(p['sn']))), ('고2 수료', e(g2)), ('검정고시', e(ged_text(p['ged']))), ('필수 과목', e(subj_text(p))), ('파운데이션 입학 영어', f"IELTS {p['ielts']} 이상"), ('개강', intakes(p)), ('파운데이션 학비', f"{gbp(p['fdn_fee'])}" + (f" <small>({e(p['fdn_fee_note'])})</small>" if p.get('fdn_fee_note') else '')), ('본과 1학년 학비', gbp(p['mpharm_fee'])), ('학비 총액(장학금 전)', f"<strong>{gbp(p['total'])}</strong> · {krw(p['total'])}"), ('한국 약사 면허', '보건복지부 인정 약대' if p['mohw'] else '보건복지부 인정 목록 외'), ('영국 약사 인증', gphc(p))])}
+{rows([('고3·졸업생 내신', e(g_text(p['g3']))), ('수능', e(sn_text(p['sn']))), ('고2 수료', e(g2)), ('검정고시', e(ged_text(p['ged']))), ('필수 과목', e(subj_text(p))), ('파운데이션 입학 영어', f"IELTS {p['ielts']} 이상"), ('개강', intakes(p)), ('파운데이션 학비', f"{gbp(p['fdn_fee'])}" + (f" <small>({e(p['fdn_fee_note'])})</small>" if p.get('fdn_fee_note') else '')), ('본과 1학년 학비', gbp(p['mpharm_fee'])), ('학비 총액(장학금 전)', f"<strong>{gbp(p['total'])}</strong> · {krw(p['total'])}"), ('한국 약사 면허', '보건복지부 인정 약대' if p['mohw'] else '인정 목록 외 — 졸업 후 외국학교 인정심사 거쳐 응시 가능'), ('영국 약사 인증', gphc(p))])}
 </tbody></table></div>
 <h2>이런 학생에게 맞습니다</h2>
 <p class="lead-box">{lines(d.get('recommended_for'))}</p>

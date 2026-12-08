@@ -224,7 +224,7 @@
   function card(r, opts) {
     var p = r.p, mark = { ok: '✓', check: '△', no: '✕' };
     return '<article class="r-card st-' + r.st + (opts.focus ? ' is-focus' : '') + '"><header><div class="r-title">' + (opts.top ? '<span class="r-top">TOP ' + opts.top + '</span>' : '') + '<a href="/uk-pharmacy/' + p.slug + '/"><strong>' + esc(p.uni_ko) + '</strong></a></div>' +
-      '<span class="r-badges">' + (r.over ? '<span class="badge over">예산 초과</span>' : '') + '<span class="badge ' + (p.mohw ? 'ok' : 'muted') + '">' + (p.mohw ? '보건복지부 인정' : '복지부 목록 외') + '</span></span></header>' +
+      '<span class="r-badges">' + (r.over ? '<span class="badge over">예산 초과</span>' : '') + '<span class="badge ' + (p.mohw ? 'ok' : 'review') + '">' + (p.mohw ? '보건복지부 인정' : '인정심사 필요') + '</span></span></header>' +
       '<p class="r-meta">' + esc(p.provider) + ' · ' + esc(p.city) + ' · 개강 ' + p.intakes.map(function (m) { return MON[m]; }).join('·') + '</p>' +
       rankChips(p, opts.sort) +
       '<ul class="r-why">' + r.reasons.map(function (x) { return '<li class="' + x.st + '"><span aria-hidden="true">' + mark[x.st] + '</span> ' + esc(x.msg) + '</li>'; }).join('') +
@@ -256,7 +256,7 @@
     var html = '<p class="r-sort-note">' + esc(SORT_NOTE[key]) + (key !== 'rec' && c.ok.length ? ' 지원 기준 충족 과정 중 이 기준 상위 3곳에 TOP 표시를 했습니다.' : '') + '</p>';
     if (c.ok.length) html += '<h4 class="r-group">지원 기준 충족 <small>' + c.ok.length + '곳</small></h4>' + grid(c.ok, true);
     if (c.chk.length) html += '<h4 class="r-group">조건 확인이 필요한 과정 <small>' + c.chk.length + '곳</small></h4>' + grid(c.chk, !c.ok.length);
-    if (c.abroad.length) html += '<details class="r-more"' + (c.open.abroad ? ' open' : '') + ' data-k="abroad"><summary>영국 등 해외 약사가 목표라면 함께 볼 과정 ' + c.abroad.length + '곳 (한국 약사 인정 목록 외)</summary>' + grid(c.abroad, false) + '</details>';
+    if (c.abroad.length) html += '<h4 class="r-group">졸업 후 인정심사를 거치면 가능한 과정 <small>' + c.abroad.length + '곳</small></h4><p class="r-sort-note">보건복지부 인정 목록에는 아직 없지만, 영국 약사 면허 취득 후 국시원 외국학교 인정심사를 통과하면 한국 약사 예비시험·국가시험에 응시할 수 있습니다. <a href="#recognition">절차 보기</a></p>' + grid(c.abroad, false);
     if (c.no.length) html += '<details class="r-more"' + (c.open.no ? ' open' : '') + ' data-k="no"><summary>현재 조건으로는 어려운 과정 ' + c.no.length + '곳과 이유</summary>' + grid(c.no, false) + '</details>';
     $('#r-groups').innerHTML = html;
     $$('.r-sort button', out).forEach(function (b) { var on = b.getAttribute('data-sort') === key; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
