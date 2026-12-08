@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261208l"
+VER = "20261208m"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -545,7 +545,7 @@ def build_detail(p):
 <section class="section"><div class="container narrow">
 <h2>생활과 약대 성과</h2>
 <div class="table-wrap"><table class="kv"><tbody>
-{rows([('도시', e(d.get('city_text') or p['city'])), ('기숙사(주당)', lines(d.get('accom_text'))), ('기숙사 위치', lines(d.get('accom_location'))), ('생활비(런던 대비)', e(living(d.get('living_vs_london')))), ('GPhC 등록시험 합격률', lines(d.get('pass_rate'))), ('실습', lines(d.get('placement')) + (f" <small>(시작: {e(d['placement_start'])})</small>" if d.get('placement_start') else '')), ('진로 · 취업', lines(d.get('careers'))), ('QS 2027', e(tidy_rank(d.get('qs')))), ('영국 내 약학 순위', e(tidy_rank(d.get('uk_rank')))), ('설립', e(tidy_rank(d.get('history'))))])}
+{rows([('도시', e(d.get('city_text') or p['city'])), ('기숙사(주당)', lines(d.get('accom_text'))), ('기숙사 위치', lines(d.get('accom_location'))), ('생활비(런던 대비)', e(living(d.get('living_vs_london')))), ('GPhC 등록시험 합격률', lines(d.get('pass_rate'))), ('실습', lines(d.get('placement')) + (f" <small>(시작: {e(d['placement_start'])})</small>" if d.get('placement_start') else '')), ('진로 · 취업', lines(d.get('careers'))), ('QS 2027', e(tidy_rank(d.get('qs')))), ('영국 내 약학 순위', ph_rank_html(p['slug'])), ('설립', e(tidy_rank(d.get('history'))))])}
 </tbody></table></div>
 <p class="small">영국 내 순위: CUG(Complete University Guide), Guardian, Times. 합격률은 GPhC 등록시험 학교별 결과 기준입니다.</p>
 </div></section>
@@ -580,6 +580,16 @@ def ranks(slug):
     qs['ph'] = ph if len(ph) == 3 else None
     qs['ph_avg'] = round(sum(ph) / len(ph), 1) if len(ph) == 3 else None
     return qs
+
+
+def ph_rank_html(slug):
+    r = ranks(slug)
+    if not r['ph']:
+        return '영국 약학 순위표에 아직 없음' + (' (신설 약대)' if next(q for q in P if q['slug'] == slug)['gphc'] == 'provisional' else '')
+    names = ['CUG', 'Guardian', 'Times']; best = min(r['ph'])
+    who = '·'.join(n for n, v in zip(names, r['ph']) if v == best)
+    detail = ' · '.join(f"{n} {v}위" for n, v in zip(names, r['ph']))
+    return f"<strong>평균 {r['ph_avg']:g}위</strong> · 최고 <strong>{who} {best}위</strong><br><small>{detail}</small>"
 
 
 def build_data():

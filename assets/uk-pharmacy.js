@@ -211,7 +211,12 @@
   };
   function rankChips(p, key) {
     var qs = p.qs == null ? 'QS 순위 없음' : 'QS 세계 ' + p.qs + (p.qs_plus ? '위~' : '위');
-    var ph = p.ph_avg == null ? '영국 약대 순위 없음' : '영국 약대 평균 ' + (Math.round(p.ph_avg * 10) / 10) + '위';
+    var ph = '영국 약대 순위 없음';
+    if (p.ph_avg != null && p.ph) {
+      var names = ['CUG', 'Guardian', 'Times'], best = Math.min.apply(null, p.ph);
+      var who = names.filter(function (n, i) { return p.ph[i] === best; }).join('·');
+      ph = '영국 약대 평균 ' + (Math.round(p.ph_avg * 10) / 10) + '위 · 최고 ' + who + ' ' + best + '위';
+    }
     var fee = '학비 총액 ' + won(p.total);
     var chip = function (k, txt, title) { return '<span class="r-rank' + (key === k ? ' hi' : '') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(txt) + '</span>'; };
     return '<p class="r-ranks">' + chip('fee', fee) + chip('qs', qs) + chip('ph', ph, p.ph ? 'CUG ' + p.ph[0] + '위 · Guardian ' + p.ph[1] + '위 · Times ' + p.ph[2] + '위' : '') + '</p>';
