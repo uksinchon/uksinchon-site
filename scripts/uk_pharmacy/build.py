@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261208m"
+VER = "20261208n"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -267,7 +267,7 @@ def build_hub():
 <p class="eyebrow">UK PHARMACY GUIDE · 2027 입학</p>
 <h1>내신 4등급·수능 5등급,<br class="desktop-break"> 약대에 갈 수 있을까?</h1>
 <p class="hero-sub">국내 약대 입시의 현실과, 영국 약대 파운데이션 {len(P)}곳을 한국 학생 기준으로 비교했습니다.</p>
-<div class="answer-box" id="answer"><p class="answer-label">짧은 답</p><p>{e(answer)}</p></div>
+<div class="answer-box" id="answer"><p class="answer-label">요약</p><p>{e(answer)}</p></div>
 <div class="hero-cta"><a class="button primary" href="#diagnosis">내 성적으로 확인하기</a><a class="button secondary" href="#compare">19곳 비교표 보기</a></div>
 <p class="hero-note">자료 기준일 {UPDATED_KO} · 작성 영국유학센터 신촌점 대표(영국문화원 공인 카운슬러) · 학비는 1파운드=1,800원 가정</p>
 </div></section>

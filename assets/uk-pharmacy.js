@@ -301,7 +301,7 @@
     html += '<div class="r-sort" role="group" aria-label="결과 정렬"><span class="r-sort-label">정렬</span>' + SORTS.map(function (x) { return '<button type="button" data-sort="' + x[0] + '" aria-pressed="false">' + x[1] + '</button>'; }).join('') + '</div>';
     html += '<div id="r-groups"></div>';
     html += '<h4 class="r-group">나의 준비 일정 (' + esc(INTAKE[s.intake]) + ' 입학 기준)</h4>' + roadmap(s, ok.concat(chk));
-    html += '<div class="r-send"><h4>이 결과로 신촌점 맞춤 상담 받기</h4><p>관심 학교를 체크하고 궁금한 점을 적어 카카오톡으로 보내 주세요. 신촌점 대표가 직접 확인해 추천 학교·비용·일정을 정리한 맞춤 안내를 드립니다. 아직 아무 정보도 전송되지 않았습니다.</p>' +
+    html += '<div class="r-send"><h4>이 결과로 신촌점 맞춤 상담 받기</h4><p>관심 학교를 체크하고 궁금한 점을 적어 카카오톡으로 보내 주세요.</p><p>영국유학 전문가가 직접 확인해 추천 학교·비용·일정을 정리한 맞춤 안내를 드립니다.<br><small>아직 아무 정보도 전송되지 않았습니다.</small></p>' +
       '<label class="field">카카오톡으로 보낼 내용 <small>직접 고칠 수 있어요</small><textarea id="r-msg" rows="8"></textarea></label>' +
       '<div class="hero-cta"><button type="button" class="button primary" id="r-copy">1. 내용 복사</button><a class="button secondary" id="r-kakao" href="' + KAKAO + '" target="_blank" rel="noopener noreferrer">2. 카카오톡 열기 ↗</a><a class="button ghost" href="/counsel/">상담 신청서로 접수</a></div>' +
       '<p class="small" id="r-copy-state" role="status"></p></div>';
