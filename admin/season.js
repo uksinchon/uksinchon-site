@@ -1,7 +1,7 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const notice=(t,e=false)=>{$('notice').textContent=t;$('notice').classList.toggle('error',e);};
-const NAMES=['첫째 카드 (맨체스터 대학 사진)','둘째 카드 (UCL 사진)','셋째 카드 (학생들 사진)'];
+const NAMES=['첫째 카드 (기본: 영국 약대 비교·자가진단 · 약 사진)','둘째 카드 (기본: 수능 4~6등급 · 맨체스터 대학 사진)','셋째 카드 (기본: 자동장학금 · UCL 사진)'];
 async function api(path,options={}){
  const r=await fetch('/api/cms/'+path,{credentials:'same-origin',...options,headers:options.body?{'Content-Type':'application/json'}:{}});
  let d={};try{d=await r.json();}catch{}

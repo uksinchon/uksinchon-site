@@ -14,7 +14,7 @@ const card=(page,n)=>page.match(new RegExp('<!--season-'+n+':start-->([\\s\\S]*?
 try{
  let page=(await reader.request('/')).data;
  const defaults=[1,2,3].map(n=>card(page,n));
- assert(defaults[0].includes('수능 4~6등급')&&defaults[1].includes('자동장학금'));
+ assert(defaults[0].includes('/uk-pharmacy/')&&defaults[1].includes('수능 4~6등급')&&defaults[2].includes('자동장학금')&&!page.includes('blackfriday'));
  pass('before any setting the three default season cards render (with the two requested note links)');
 
  await admin.api('setup',{method:'POST',body:{setupToken:SETUP_KEY,name:'Admin',email:'season@example.test',password:PASSWORD}});

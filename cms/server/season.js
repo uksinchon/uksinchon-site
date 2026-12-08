@@ -5,9 +5,9 @@ import {TRASH_SCHEMA} from './schema.js';
 const SCHEMA="CREATE TABLE IF NOT EXISTS cms_home_season (slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 1 AND 3), post_id TEXT, tag TEXT NOT NULL DEFAULT '', headline TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', updated_at TEXT, updated_by TEXT)";
 // 카드 배경 사진은 자리마다 고정 (노트 이미지는 글씨가 많아 카드 배경으로 쓰지 않음)
 export const SLOT_PHOTOS=[
+ {src:'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&amp;fit=crop&amp;w=760&amp;h=506&amp;q=72&amp;fm=webp',w:760,h:506},
  {src:'/assets/home/manchester.webp',w:760,h:506},
- {src:'/assets/home/ucl.webp',w:760,h:506},
- {src:'/assets/home/london-river.webp',w:760,h:507}];
+ {src:'/assets/home/ucl.webp',w:760,h:506}];
 const PUBLISHED=`SELECT p.id,p.slug,json_extract(v.snapshot,'$.title') AS title,json_extract(v.snapshot,'$.summary') AS summary,json_extract(v.snapshot,'$.category') AS category,p.published_at
  FROM cms_posts p JOIN cms_versions v ON v.post_id=p.id AND v.revision=p.published_revision
  WHERE p.published_revision IS NOT NULL AND NOT EXISTS(SELECT 1 FROM cms_post_trash t WHERE t.post_id=p.id)`;
