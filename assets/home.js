@@ -41,14 +41,35 @@
   if(document.readyState==='complete')setTimeout(start,800);else addEventListener('load',()=>setTimeout(start,800),{once:true});
  }
  // Load the YouTube player only when a visitor chooses a clip; without JavaScript the link opens YouTube.
+ // 클릭하면 화면 전체를 덮는 플레이어로 크게 열고, 지원하는 브라우저에서는 전체화면으로 전환한다.
+ let viewer=null,opener=null;
+ function closeClip(){
+  if(!viewer)return;
+  const v=viewer;viewer=null;
+  if(document.fullscreenElement===v&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  v.remove();document.documentElement.classList.remove('clip-open');
+  if(opener){opener.focus({preventScroll:true});opener=null;}
+ }
  document.addEventListener('click',event=>{
   const clip=event.target.closest('a.clip[data-video]');if(!clip||event.metaKey||event.ctrlKey||event.shiftKey)return;
   const id=clip.dataset.video;if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;
-  event.preventDefault();
+  event.preventDefault();closeClip();opener=clip;
   const frame=document.createElement('iframe');
   frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';
   frame.title=clip.querySelector('.clip-title')?.textContent||'신촌점 유튜브 영상';
-  frame.allow='autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;
-  const box=document.createElement('div');box.className='clip playing';box.append(frame);clip.replaceWith(box);
+  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;
+  const close=document.createElement('button');close.type='button';close.className='clip-close';close.setAttribute('aria-label','영상 닫기');close.textContent='✕';
+  close.addEventListener('click',closeClip);
+  const stage=document.createElement('div');stage.className='clip-stage';stage.append(frame);
+  viewer=document.createElement('div');viewer.className='clip-viewer';viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');viewer.setAttribute('aria-label',frame.title);
+  viewer.append(stage,close);
+  viewer.addEventListener('click',e=>{if(e.target===viewer)closeClip();});
+  document.body.append(viewer);document.documentElement.classList.add('clip-open');close.focus({preventScroll:true});
+  const v=viewer;
+  if(v.requestFullscreen)v.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+  else if(v.webkitRequestFullscreen)try{v.webkitRequestFullscreen();}catch{}
  });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeClip();});
+ // 브라우저 전체화면에서 빠져나오면(뒤로가기·Esc) 플레이어도 함께 닫는다.
+ document.addEventListener('fullscreenchange',()=>{if(viewer&&!document.fullscreenElement)closeClip();});
 })();

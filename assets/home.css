@@ -127,6 +127,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .clip:hover .clip-play{transform:scale(1.12)}
 .clip-title{position:absolute;left:14px;right:14px;bottom:14px;font-size:15px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .clip iframe{width:100%;height:100%;border:0}
+.clip-viewer{position:fixed;inset:0;z-index:1000;background:#000;display:flex;align-items:center;justify-content:center}
+.clip-stage{height:100%;max-width:100%;aspect-ratio:9/16;max-height:100dvh}
+.clip-stage iframe{display:block;width:100%;height:100%;border:0}
+.clip-close{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(4px)}
+.clip-close:hover,.clip-close:focus-visible{background:rgba(255,255,255,.32);outline:2px solid #fff;outline-offset:2px}
+html.clip-open,html.clip-open body{overflow:hidden}
 
 /* 과정 */
 .guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
