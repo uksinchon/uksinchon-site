@@ -58,6 +58,6 @@ AI 검색(ChatGPT·Claude·Gemini·Perplexity)과 네이버·구글에서 "수�
 - 흐름: 파일 올리기 → 쪽 미리보기(“원점수”가 있는 쪽 자동 선택, 최대 8쪽) → 국외 전송 동의 체크 → "AI로 성적 읽기". 동의 전에는 아무것도 전송하지 않는다. "AI 없이 이 기기에서만 읽기"로 기존 방식도 쓸 수 있다.
 - 브라우저가 고른 쪽만 긴 변 1568px JPEG로 만들어 `/api/uk-pharmacy/transcript`(`cms/server/transcript-ai.js`)로 보낸다. 함수는 Claude Messages API에 이미지와 `record_subjects` 도구(강제 호출)를 보내 과목·원점수만 받아 정리해 돌려준다. 이미지·결과는 저장하지 않고, 내용은 로그에 남기지 않는다.
 - 사용량 제한: D1 `ukp_ai_usage`에 IP 해시(6시간 6회)와 사이트 전체(하루 300회) 횟수만 기록.
-- Cloudflare Pages 설정(Production·Preview 모두): `ANTHROPIC_API_KEY`(암호화), 선택 `UKP_AI_MODEL`·`UKP_AI_DAILY_LIMIT`·`UKP_AI_IP_LIMIT`. `CMS_DB` 바인딩이 없으면 503.
+- Cloudflare Pages 설정(Production·Preview 모두): `UKP_ANTHROPIC_API_KEY`(암호화, 약대 전용 키 `uksinchon-ukpharmacy`. 없으면 쇼릴용 `ANTHROPIC_API_KEY`를 씀), 선택 `UKP_AI_MODEL`·`UKP_AI_DAILY_LIMIT`·`UKP_AI_IP_LIMIT`. `CMS_DB` 바인딩이 없으면 503.
 - 개인정보 처리방침에 4-1 국외 이전 항목 추가(`counsel/privacy.html#ai`). 법률 검토 권장.
 - 시험: 로컬 Wrangler + 모의 Claude 서버로 동의 전 미전송, 성적 쪽 1장만 전송, 잘못된 행 제거, 같은 IP 4번째 429, 동의 없는 요청 400 확인. 실제 Claude 호출은 키 등록 후 확인 필요.

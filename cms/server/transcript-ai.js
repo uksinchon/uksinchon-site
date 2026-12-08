@@ -2,7 +2,7 @@
 // 원칙: 이미지·결과를 저장하지 않는다(DB에는 IP 해시 기반 사용 횟수만). 내용은 로그에 남기지 않는다.
 //
 // 필요한 Cloudflare Pages 환경 변수
-//   ANTHROPIC_API_KEY   (필수, 암호화 변수)
+//   UKP_ANTHROPIC_API_KEY (권장, 암호화 변수 — 약대 기능 전용 키. 없으면 쇼릴용 ANTHROPIC_API_KEY를 함께 씀)
 //   UKP_AI_MODEL        (선택, 기본 claude-haiku-5-5)
 //   UKP_AI_DAILY_LIMIT  (선택, 사이트 전체 하루 최대 호출 수, 기본 300)
 //   UKP_AI_IP_LIMIT     (선택, 같은 IP의 6시간 최대 호출 수, 기본 6)
@@ -103,7 +103,7 @@ function clean(input) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const key = env.ANTHROPIC_API_KEY;
+    const key = env.UKP_ANTHROPIC_API_KEY || env.ANTHROPIC_API_KEY;
     if (typeof key !== 'string' || key.length < 20) fail(503, 'AI 읽기가 아직 설정되지 않았습니다. 원점수를 직접 입력하거나 "이 기기에서만 읽기"를 이용해 주세요.');
     const origin = request.headers.get('Origin');
     if (origin && new URL(origin).host !== new URL(request.url).host) fail(403, '허용되지 않은 요청입니다.');
