@@ -142,7 +142,6 @@
     if (p.fdn_interview) notes.push('파운데이션 입학 인터뷰·시험 있음');
     if (p.gphc === 'provisional') notes.push('신설 약대(GPhC 잠정 인증)');
     var over = s.budget && p.total * FX > s.budget;
-    if (over) notes.push('학비 총액이 예산 초과');
     return { p: p, st: st, reasons: reasons, notes: notes, over: over };
   }
   var won = function (g) { return '약 ' + (g * FX / 1e8).toFixed(1) + '억 원'; };
@@ -220,7 +219,7 @@
   function card(r, opts) {
     var p = r.p, mark = { ok: '✓', check: '△', no: '✕' };
     return '<article class="r-card st-' + r.st + (opts.focus ? ' is-focus' : '') + '"><header><div class="r-title">' + (opts.top ? '<span class="r-top">TOP ' + opts.top + '</span>' : '') + '<a href="/uk-pharmacy/' + p.slug + '/"><strong>' + esc(p.uni_ko) + '</strong></a></div>' +
-      '<span class="badge ' + (p.mohw ? 'ok' : 'muted') + '">' + (p.mohw ? '보건복지부 인정' : '복지부 목록 외') + '</span></header>' +
+      '<span class="r-badges">' + (r.over ? '<span class="badge over">예산 초과</span>' : '') + '<span class="badge ' + (p.mohw ? 'ok' : 'muted') + '">' + (p.mohw ? '보건복지부 인정' : '복지부 목록 외') + '</span></span></header>' +
       '<p class="r-meta">' + esc(p.provider) + ' · ' + esc(p.city) + ' · 개강 ' + p.intakes.map(function (m) { return MON[m]; }).join('·') + '</p>' +
       rankChips(p, opts.sort) +
       '<ul class="r-why">' + r.reasons.map(function (x) { return '<li class="' + x.st + '"><span aria-hidden="true">' + mark[x.st] + '</span> ' + esc(x.msg) + '</li>'; }).join('') +
@@ -246,7 +245,7 @@
   var cur = null;
   function drawGroups() {
     var c = cur, key = c.sort, recFn = c.recFn;
-    var sorted = function (arr) { return arr.slice().sort(key === 'rec' ? recFn : function (a, b) { return (a.over - b.over) || CMP[key](a, b); }); };
+    var sorted = function (arr) { return arr.slice().sort(key === 'rec' ? recFn : CMP[key]); };
     var opts = function (r, i, withTop) { return { focus: r.p.slug === c.focus, picked: c.picks.has(r.p.name), sort: key, top: withTop && key !== 'rec' && i < 3 ? i + 1 : 0 }; };
     var grid = function (arr, top) { return '<div class="r-grid">' + sorted(arr).map(function (r, i) { return card(r, opts(r, i, top)); }).join('') + '</div>'; };
     var html = '<p class="r-sort-note">' + esc(SORT_NOTE[key]) + (key !== 'rec' && c.ok.length ? ' 지원 기준 충족 과정 중 이 기준 상위 3곳에 TOP 표시를 했습니다.' : '') + '</p>';
