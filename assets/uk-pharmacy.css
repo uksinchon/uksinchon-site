@@ -179,7 +179,10 @@ table.raw-table{width:100%;border-collapse:collapse;font-size:14px}
 table.raw-table th{background:var(--cream);color:var(--navy);font-size:12.5px;padding:8px 6px;text-align:left;position:sticky;top:0}
 table.raw-table td{padding:4px 4px;border-bottom:1px solid var(--line)}
 table.raw-table input[type=number],table.raw-table input[type=text]{width:100%;min-width:44px;font:inherit;font-size:14px;padding:6px 6px;border:1px solid var(--line);border-radius:8px}
-table.raw-table td:nth-child(4) input{min-width:130px}
+table.raw-table td:nth-child(2) input{min-width:120px}
+table.raw-table td:nth-child(3) input{min-width:58px;font-weight:700}
+.raw-table tr.warn td{background:#fff6d6}
+.ocr-note{margin:0;font-size:14px;background:#fff6d6;border-radius:10px;padding:9px 12px;color:#5c3a00}
 .raw-del{border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;padding:6px}
 .raw-del:hover{color:#b4321f}
 .raw-fields{grid-template-columns:repeat(4,minmax(0,1fr))!important}
