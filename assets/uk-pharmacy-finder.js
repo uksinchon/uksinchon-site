@@ -140,7 +140,7 @@
     if (s.g5 != null) a.push('내신 ' + s.g5.toFixed(1) + '등급(' + s.scale + '등급제)');
     if (s.sn != null) a.push('수능 ' + s.sn.toFixed(1) + '등급');
     if (s.ged != null) a.push('검정고시 ' + s.ged + '점');
-    a.push('화학 ' + (s.chem ? 'O' : 'X') + ' · 생명과학 ' + (s.bio ? 'O' : 'X'));
+    a.push('화학\u00a0' + (s.chem ? 'O' : 'X') + ' · 생명과학\u00a0' + (s.bio ? 'O' : 'X'));
     return a.join(' · ');
   }
   function mix() {
@@ -193,7 +193,7 @@
     var abroad = wantKR ? list.filter(function (r) { return r.st !== 'no' && !r.p.mohw; }) : [];
     lastResult = { s: s, ok: ok, chk: chk, abroad: abroad };
     var d = new Date(), today = d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate();
-    var html = '<div class="rx-ticket"><div class="rx-ticket-head"><span>UK PHARMACY · 처방 결과</span><b>Rx</b></div>' +
+    var html = '<div class="rx-ticket"><div class="rx-ticket-head"><span class="rx-ticket-title"><b>Rx</b> 처방 결과</span><span>UK PHARMACY</span></div>' +
       '<p class="rx-profile">' + esc(profileText(s)) + '<br>목표: ' + esc(GOAL[s.goal]) + (s.budget ? ' · 학비 ' + (s.budget / 1e8) + '억 원 이하' : '') + ' · ' + today + '</p>';
     if (ok.length) {
       html += '<div class="rx-count"><strong data-to="' + ok.length + '">0</strong><span>곳에 지금 성적으로<br>지원 기준을 충족해요</span></div>' +

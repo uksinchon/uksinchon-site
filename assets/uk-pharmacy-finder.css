@@ -23,7 +23,8 @@ a{color:inherit}
 /* 상단 */
 .rx-top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;position:relative;z-index:5}
 .rx-brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:13px;font-weight:700;color:var(--deep)}
-.rx-mark{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid var(--deep);border-radius:8px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:15px;letter-spacing:-.5px}
+.rx-pill{position:relative;display:inline-block;width:30px;height:14px;border-radius:999px;background:linear-gradient(90deg,var(--teal) 0 50%,#fff 50% 100%);border:1.5px solid var(--deep);transform:rotate(-35deg);margin:0 2px}
+.rx-pill::after{content:"";position:absolute;left:4px;width:7px;top:2.5px;height:2.5px;border-radius:9px;background:rgba(255,255,255,.55)}
 .rx-back{border:0;background:var(--mint);color:var(--deep);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer}
 
 /* 진행: 알약 5개 */
@@ -58,8 +59,9 @@ main{flex:1;position:relative;display:flex}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .rx-intro{position:relative;z-index:1;margin-top:auto;margin-bottom:auto;padding-top:24px}
-.rx-kicker{margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--teal)}
-.rx-kicker span{display:inline-block;padding:5px 10px;border:1.5px dashed var(--teal);border-radius:6px;background:rgba(255,255,255,.7)}
+.rx-kicker{margin:0 0 14px;font-size:14px;font-weight:800;letter-spacing:.02em;color:var(--teal)}
+.rx-kicker b{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:17px;margin-right:4px;color:var(--deep)}
+.rx-kicker span{display:inline-block;padding:5px 12px;border:1.5px dashed var(--teal);border-radius:6px;background:rgba(255,255,255,.7)}
 .rx-intro h1{margin:0;font-size:38px;line-height:1.22;letter-spacing:-.035em;font-weight:800;color:var(--deep)}
 .rx-intro h1 em{font-style:normal;color:var(--teal);background:linear-gradient(transparent 62%,var(--mint) 62%)}
 .rx-lead{margin:18px 0 22px;font-size:16.5px;line-height:1.65;color:#23413e}
@@ -146,7 +148,8 @@ main{flex:1;position:relative;display:flex}
 .rx-ticket::after{content:"";position:absolute;left:-1.5px;right:-1.5px;bottom:-12px;height:12px;background:radial-gradient(circle at 8px 0,transparent 8px,#fff 8.5px) -8px 0/16px 12px repeat-x;filter:drop-shadow(0 1.5px 0 var(--line))}
 @keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-10px)}to{clip-path:inset(0 0 -20px 0);transform:none}}
 .rx-ticket-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;padding-bottom:10px;border-bottom:1.5px dashed var(--line)}
-.rx-ticket-head b{font-family:Georgia,serif;font-style:italic;font-size:22px;color:var(--deep);letter-spacing:0}
+.rx-ticket-title{font-size:16px;font-weight:800;color:var(--deep);letter-spacing:0}
+.rx-ticket-head b{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:22px;color:var(--deep);letter-spacing:0;margin-right:4px}
 .rx-profile{margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
 .rx-count{display:flex;align-items:flex-end;gap:10px;margin:14px 0 4px}
 .rx-count strong{font-size:68px;line-height:.95;font-weight:900;color:var(--teal);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
