@@ -43,6 +43,7 @@
     $('#rx-back').hidden = !(step || name === 'result');
     $('#rx-dock').hidden = name !== 'result';
     if (name === 'grade') setupGrade();
+    pad();
     window.scrollTo(0, 0);
     var h = $('.rx-screen.is-on h1, .rx-screen.is-on h2'); if (h && name !== 'intro') { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
@@ -66,6 +67,7 @@
       var q = b.dataset.q, v = b.dataset.v;
       st[q] = q === 'budget' ? (v ? +v : null) : v;
       $$('.rx-opt[data-q="' + q + '"]').forEach(function (o) { var on = o === b; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      pad();
       setTimeout(function () { if (NEXT[q] === 'mixing') mix(); else go(NEXT[q]); }, 260);
     });
   });
@@ -125,6 +127,29 @@
   });
   syncSubj();
   subjNext.addEventListener('click', function () { if (!subjNext.disabled) go('goal'); });
+
+  /* ---------- PC: 왼쪽 처방전 실시간 채우기 ---------- */
+  var d0 = new Date(); $('#pad-date').textContent = d0.getFullYear() + '.' + (d0.getMonth() + 1) + '.' + d0.getDate();
+  function pad() {
+    var idx = STEP[current] || 0, done = function (k) { return STEP[k] < idx || current === 'mixing' || current === 'result'; };
+    var val = {
+      stage: st.stage ? STAGE[st.stage] : '',
+      grade: done('grade') ? (function () { var s = profile(), a = []; if (s.g5 != null) a.push('내신 ' + s.g5.toFixed(1) + (s.scale === '5' ? '(5등급제)' : '')); if (s.sn != null) a.push('수능 ' + s.sn.toFixed(1)); if (s.ged != null) a.push('검정고시 ' + s.ged + '점'); return a.join(' · '); })() : '',
+      subj: done('subj') ? ([st.chem && '화학', st.bio && '생명과학'].filter(Boolean).join(' · ') || '아직 없음') : '',
+      goal: st.goal ? GOAL[st.goal] : '',
+      budget: done('budget') || current === 'mixing' || current === 'result' ? (st.budget ? (st.budget / 1e8) + '억 원 이하' : '상관없음') : ''
+    };
+    $$('.rx-pad-list li').forEach(function (li) {
+      var k = li.dataset.pad, v = val[k];
+      li.classList.toggle('now', STEP[k] === idx); li.classList.toggle('filled', !!v);
+      var b = $('b', li); if (b.textContent !== (v || '—')) { b.textContent = v || '—'; if (v) { li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop'); } }
+    });
+    var r = $('#pad-result'), pc = $('.rx-kakao-pc');
+    if (current === 'result' && lastResult) {
+      r.innerHTML = '<span>처방 결과</span><b>' + lastResult.ok.length + '곳</b> 지원 기준 충족' + (lastResult.chk.length ? '<br><small>조건 확인 ' + lastResult.chk.length + '곳' + (lastResult.abroad.length ? ' · 인정심사 경로 ' + lastResult.abroad.length + '곳' : '') + '</small>' : '');
+      r.hidden = false; pc.hidden = false;
+    } else { r.hidden = true; pc.hidden = true; }
+  }
 
   /* ---------- 조제 중 → 결과 ---------- */
   var lastResult = null;
@@ -237,7 +262,8 @@
   }
   var toastTimer;
   function toast(t) { var el = $('#rx-toast'); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.hidden = true; }, 5200); }
-  $('#rx-kakao').addEventListener('click', function () {
+  $$('.rx-kakao').forEach(function (btn) { btn.addEventListener('click', onKakao); });
+  function onKakao() {
     var text = message();
     var ok = function () { toast('결과를 복사했어요. 카카오톡 채널 대화창에 붙여넣어 보내 주세요.'); };
     try {
@@ -245,7 +271,7 @@
       else fallbackCopy(text) ? ok() : toast('카카오톡에서 "약대 찾기 결과 상담"이라고 남겨 주세요.');
     } catch (e) { }
     if (typeof window.ukMetaTrack === 'function') window.ukMetaTrack('Contact');
-  });
+  }
   function fallbackCopy(text) {
     var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
     var done = false; try { done = document.execCommand('copy'); } catch (e) { } ta.remove(); return done;

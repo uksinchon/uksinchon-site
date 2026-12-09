@@ -32,6 +32,28 @@
     <button type="button" class="rx-back" id="rx-back" hidden aria-label="이전 질문">← 이전</button>
   </header>
 
+  <div class="rx-body">
+  <!-- PC 전용: 왼쪽에 처방전이 실시간으로 채워진다 -->
+  <aside class="rx-aside" aria-label="입력한 내용 요약">
+    <div class="rx-pad">
+      <div class="rx-pad-head"><b>Rx</b><span>내 성적 처방전</span><small id="pad-date"></small></div>
+      <ol class="rx-pad-list">
+        <li data-pad="stage"><span>학년</span><b>—</b></li>
+        <li data-pad="grade"><span>성적</span><b>—</b></li>
+        <li data-pad="subj"><span>과학 과목</span><b>—</b></li>
+        <li data-pad="goal"><span>목표</span><b>—</b></li>
+        <li data-pad="budget"><span>학비 예산</span><b>—</b></li>
+      </ol>
+      <div class="rx-pad-result" id="pad-result" hidden></div>
+      <a class="rx-kakao rx-kakao-pc" href="https://pf.kakao.com/_VNmTxd" target="_blank" rel="noopener noreferrer" hidden><span class="k-ico" aria-hidden="true">💬</span><span><b>결과 보내고 무료 상담받기</b><small>결과가 복사돼요 · 카카오톡에 붙여넣기</small></span></a>
+      <p class="rx-pad-foot">입력한 성적은 이 기기 안에서만 계산하고 저장·전송하지 않아요.</p>
+    </div>
+    <div class="rx-trust">
+      <p><b>영국유학센터 신촌점</b> 이정민 대표가 직접 정리한 영국 약대 파운데이션 {{N}}개 과정의 입학 기준으로 판정합니다.</p>
+      <p>2001년부터 영국유학 담당 · 영국문화원 교육훈련 이수 상담사 · <a href="/uk-pharmacy/" target="_blank" rel="noopener">영국 약대 가이드</a></p>
+    </div>
+  </aside>
+  <div class="rx-stage">
   <div class="rx-progress" id="rx-progress" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
   <main id="main">
@@ -165,9 +187,11 @@
     <div class="rx-result" id="rx-result"></div>
   </section>
   </main>
+  </div>
+  </div>
 
   <div class="rx-dock" id="rx-dock" hidden>
-    <a class="rx-kakao" id="rx-kakao" href="https://pf.kakao.com/_VNmTxd" target="_blank" rel="noopener noreferrer"><span class="k-ico" aria-hidden="true">💬</span><span><b>결과 보내고 무료 상담받기</b><small>결과가 복사돼요 · 카카오톡에 붙여넣기</small></span></a>
+    <a class="rx-kakao rx-kakao-mo" id="rx-kakao" href="https://pf.kakao.com/_VNmTxd" target="_blank" rel="noopener noreferrer"><span class="k-ico" aria-hidden="true">💬</span><span><b>결과 보내고 무료 상담받기</b><small>결과가 복사돼요 · 카카오톡에 붙여넣기</small></span></a>
   </div>
   <div class="rx-toast" id="rx-toast" role="status" hidden></div>
 </div>
