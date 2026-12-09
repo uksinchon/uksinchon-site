@@ -15,6 +15,7 @@ try{
  let home=(await reader.request('/')).data;
  assert(home.includes('<!--home-reviews:start-->')&&home.includes('www.ukcentre.co.kr/review/'));
  assert(home.includes('href="/reviews/"')&&home.includes('href="https://www.ukcentre.co.kr/intro/"'));
+ {const early=(await reader.request('/sitemap.xml')).data;assert(!early.includes('/reviews/'),'empty, noindex review board must stay out of the sitemap');}
  pass('before any review the home keeps the three linked head-office stories and links to /reviews/ and the head-office introduction');
 
  await admin.api('setup',{method:'POST',body:{setupToken:SETUP_KEY,name:'Admin',email:'reviews@example.test',password:PASSWORD}});

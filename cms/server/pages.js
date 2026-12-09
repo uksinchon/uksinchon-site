@@ -120,6 +120,6 @@ export async function publicReviews({request,env}) {
 }
 export async function publishedURLs(db) {
  if(!db)return [];
- try{return (await db.prepare('SELECT p.slug,p.published_at,v.snapshot FROM cms_posts p JOIN cms_versions v ON v.post_id=p.id AND v.revision=p.published_revision ORDER BY p.published_at DESC,p.id DESC').all()).results.map(p=>({slug:p.slug,modifiedAt:publicationDates(JSON.parse(p.snapshot),p).modifiedAt}));}catch{return [];}
+ try{return (await db.prepare('SELECT p.slug,p.published_at,v.snapshot FROM cms_posts p JOIN cms_versions v ON v.post_id=p.id AND v.revision=p.published_revision ORDER BY p.published_at DESC,p.id DESC').all()).results.map(p=>{const snap=JSON.parse(p.snapshot);return {slug:p.slug,modifiedAt:publicationDates(snap,p).modifiedAt,review:snap.categoryCode==='reviews'||snap.category==='신촌점 후기'};});}catch{return [];}
 }
 export {ORIGIN};
