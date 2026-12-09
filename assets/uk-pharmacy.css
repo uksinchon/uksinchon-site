@@ -334,3 +334,8 @@ table.raw-table td:nth-child(3) input{min-width:58px;font-weight:700}
 .ukp .ad-bar .button.secondary{background:#fff;color:#1a2e5a;border-color:#fff}
 .ukp .ad-bar-tel{color:#fff;font-size:14px;text-underline-offset:3px}
 @media(max-width:640px){.ukp .ad-bar{padding:14px 16px}.ukp .ad-bar-cta{width:100%}.ukp .ad-bar-cta .button{flex:1 1 0;justify-content:center;text-align:center;white-space:nowrap;padding-left:10px;padding-right:10px;font-size:15px}}
+
+.ukp .hero-quick{display:inline-flex;align-items:center;gap:8px;align-self:center;padding:8px 4px;font-size:15px;font-weight:700;color:#0f766e;text-decoration:none;border-bottom:1.5px dashed #9fd3c6}
+.ukp .hero-quick:hover{color:#0b3b37;border-bottom-color:#0f766e}
+.ukp .hero-quick-pill{width:24px;height:11px;border-radius:999px;background:linear-gradient(90deg,#0f766e 0 50%,#fff 50% 100%);border:1.5px solid #0b3b37;transform:rotate(-30deg)}
+@media(max-width:640px){.ukp .hero-quick{width:100%;justify-content:center}}

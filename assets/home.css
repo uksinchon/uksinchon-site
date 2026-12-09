@@ -96,6 +96,25 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .diagnosis-card p{color:var(--muted);font-size:15px}
 .diagnosis-card .go{color:var(--navy)}
 .diagnosis-caption{margin-top:18px;color:var(--muted);font-size:14px;text-align:center}
+/* 세 번째 진단: 영국 약대 찾기 (청록·민트, 사진 대신 처방전 그림) */
+.rx-card-home{grid-column:1/-1;grid-template-columns:30% 1fr;background:linear-gradient(120deg,#0b3b37,#0f766e);border-color:#0b3b37}
+.rx-card-home:hover{box-shadow:0 18px 40px -18px rgba(11,59,55,.55)}
+.rx-card-home .diagnosis-label{color:#9ee6d6}
+.rx-card-home h3{color:#fff}
+.rx-card-home p{color:#d6efe8}
+.rx-card-home .go{color:#fee500}
+.rx-visual{position:relative;display:block;min-height:200px;background:#d6efe8;background-image:radial-gradient(circle at 1px 1px,rgba(15,118,110,.18) 1px,transparent 0);background-size:16px 16px;overflow:hidden}
+.rx-slip{position:absolute;left:50%;top:50%;width:104px;height:128px;margin:-64px 0 0 -52px;background:#fff;border-radius:10px;box-shadow:0 12px 26px rgba(11,59,55,.18);transform:rotate(-6deg);padding:12px 12px 0;display:flex;flex-direction:column;gap:9px}
+.rx-slip::before{content:"";position:absolute;left:10px;right:10px;top:0;height:4px;background:repeating-linear-gradient(90deg,#0f766e 0 8px,transparent 8px 12px)}
+.rx-slip b{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:26px;color:#0b3b37;line-height:1}
+.rx-slip i{display:block;height:6px;border-radius:4px;background:#d6efe8}
+.rx-slip i:nth-of-type(2){width:70%}.rx-slip i:nth-of-type(3){width:85%;background:#0f766e;opacity:.5}
+.rx-cap{position:absolute;width:52px;height:21px;border-radius:999px;background:linear-gradient(90deg,#0f766e 0 50%,#fff 50% 100%);border:1.5px solid rgba(11,59,55,.2);box-shadow:0 6px 14px rgba(11,59,55,.18);transition:transform .4s}
+.rx-cap.a{top:14%;right:10%;transform:rotate(-30deg)}
+.rx-cap.b{bottom:14%;left:10%;width:40px;height:16px;background:linear-gradient(90deg,#e8432b 0 50%,#fff 50% 100%);transform:rotate(20deg)}
+.rx-cap.c{bottom:20%;right:16%;width:32px;height:13px;transform:rotate(55deg)}
+.rx-card-home:hover .rx-cap.a{transform:rotate(-12deg) translateY(-4px)}
+.rx-card-home:hover .rx-cap.b{transform:rotate(38deg) translateY(3px)}
 
 /* 신촌 UK 노트 */
 .note-topics{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 26px}
@@ -228,6 +247,14 @@ html.clip-open,html.clip-open body{overflow:hidden}
  .season-card{min-height:330px}
  .season-card.bf{min-height:400px}
  .diagnosis-card{grid-template-columns:108px 1fr}
+ .rx-card-home{grid-template-columns:108px 1fr}
+ .rx-visual{min-height:0}
+ .rx-slip{width:62px;height:78px;margin:-39px 0 0 -31px;padding:8px 8px 0;gap:6px;border-radius:7px}
+ .rx-slip b{font-size:17px}
+ .rx-slip i{height:4px}
+ .rx-cap.a{width:34px;height:14px;top:8%;right:4%}
+ .rx-cap.b{width:28px;height:11px;bottom:8%;left:6%}
+ .rx-cap.c{display:none}
  .diagnosis-card img{min-height:0;height:100%}
  .diagnosis-card>div{padding:14px 16px;gap:4px}
  .diagnosis-card h3{font-size:17px}
