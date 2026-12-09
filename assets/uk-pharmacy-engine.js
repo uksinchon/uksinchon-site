@@ -44,6 +44,7 @@
   }
   var SUBJ = { chem: '화학', chem_or_bio: '화학 또는 생명과학', chem_and_bio: '화학·생명과학', chem_plus: '화학 + 생명과학(또는 수학)' };
   function subjCheck(p, s) {
+    if (s.stage === 'ged') return null; // 검정고시 '과학' 응시 = 화학·생명과학 이수로 간주
     var need = s.stage === 'g2' && p.subj_g2 ? p.subj_g2 : p.subj, miss = [];
     need.forEach(function (t) {
       if ((t === 'chem' || t === 'chem_plus') && !s.chem) miss.push(SUBJ[t]);
@@ -51,6 +52,18 @@
       if (t === 'chem_and_bio' && !(s.chem && s.bio)) miss.push(SUBJ[t]);
     });
     return miss.length ? { st: 'no', msg: miss.join(', ') + ' 이수 필요' } : null;
+  }
+  // 검정고시 과목별 점수 기준(학교에 따라 과학·수학 점수를 따로 봄)
+  function gedSubjCheck(rule, s) {
+    var KO = { sci: '과학', math: '수학' }, have = { sci: s.gedSci, math: s.gedMath }, fails = [], unknown = [];
+    Object.keys(rule).forEach(function (k) {
+      var t = KO[k] + ' ' + rule[k] + '점';
+      if (have[k] == null) unknown.push(t); else if (have[k] < rule[k]) fails.push(t);
+    });
+    var all = Object.keys(rule).map(function (k) { return KO[k] + ' ' + rule[k] + '점'; }).join('·');
+    if (fails.length) return { st: 'no', msg: '검정고시 ' + fails.join('·') + ' 이상 필요' };
+    if (unknown.length) return { st: 'check', msg: '검정고시 ' + unknown.join('·') + ' 이상도 필요 — 과목 점수를 넣으면 확인돼요' };
+    return { st: 'ok', msg: '검정고시 ' + all + ' 이상 충족' };
   }
   var RANK = { ok: 2, check: 1, no: 0 };
   function evaluate(p, s) {
@@ -61,6 +74,10 @@
     routes.sort(function (a, b) { return RANK[b.st] - RANK[a.st]; });
     var best = routes[0], reasons = [best], st = best.st;
     var sub = subjCheck(p, s); if (sub) { reasons.push(sub); st = 'no'; }
+    if (s.stage === 'ged' && p.ged_subj && st !== 'no') {
+      var gs = gedSubjCheck(p.ged_subj, s); reasons.push(gs);
+      if (gs.st === 'no') st = 'no'; else if (gs.st === 'check' && st === 'ok') st = 'check';
+    }
     if (p.raw_subj && s.stage !== 'ged' && st !== 'no') {
       var rs = p.raw_subj, useLast = rs.scope === 'last' && s.rawLast && s.rawLast.year;
       var have = useLast ? { chem: s.rawLast.chem, bio: s.rawLast.bio, math: s.rawLast.math } : { chem: s.rawChem, bio: s.rawBio, math: s.rawMath }, KO = { chem: '화학', bio: '생명과학', math: '수학' };

@@ -131,12 +131,35 @@
     <div class="rx-slip">
       <p class="rx-step">처방 항목 <b>3</b> / 5</p>
       <h2 id="q3">고등학교에서 이수한 과학 과목은?</h2>
-      <p class="rx-help">이수 예정인 과목도 포함해서 골라 주세요. 약대는 화학이 핵심이에요.</p>
+      <p class="rx-help" id="q3-help">이수 예정인 과목도 포함해서 골라 주세요. 약대는 화학이 핵심이에요.</p>
+      <div id="subj-school">
       <div class="rx-options two" role="group" aria-labelledby="q3">
         <button type="button" class="rx-opt check" data-subj="chem" aria-pressed="false"><b>화학</b><span>화학Ⅰ·Ⅱ</span></button>
         <button type="button" class="rx-opt check" data-subj="bio" aria-pressed="false"><b>생명과학</b><span>생명과학Ⅰ·Ⅱ</span></button>
       </div>
       <button type="button" class="rx-opt check none" data-subj="none" aria-pressed="false"><b>둘 다 아직 없어요</b></button>
+      </div>
+      <div id="subj-ged" hidden>
+        <p class="rx-ged-note">검정고시에서 <b>과학</b>을 응시했다면 화학·생명과학을 이수한 것으로 봐요. 따로 고르지 않아도 돼요.</p>
+        <div class="rx-dial" id="dial-gsci" data-kind="gsci">
+          <div class="rx-dial-head"><label for="in-gsci">검정고시 과학 점수</label>
+            <label class="rx-toggle"><input type="checkbox" id="has-gsci"><span>과학 점수 넣기</span></label></div>
+          <div class="rx-dial-on" id="gsci-on" hidden>
+            <div class="rx-dial-body"><button type="button" class="rx-pm" data-step="-1" aria-label="1점 낮추기">−</button><output class="rx-num" id="out-gsci">85</output><button type="button" class="rx-pm" data-step="1" aria-label="1점 올리기">+</button></div>
+            <input type="range" id="in-gsci" min="40" max="100" step="1" value="85" aria-label="검정고시 과학 점수">
+            <div class="rx-scale"><span>40</span><span>100</span></div>
+          </div>
+        </div>
+        <div class="rx-dial" id="dial-gmath" data-kind="gmath">
+          <div class="rx-dial-head"><label for="in-gmath">검정고시 수학 점수</label>
+            <label class="rx-toggle"><input type="checkbox" id="has-gmath"><span>수학 점수 넣기</span></label></div>
+          <div class="rx-dial-on" id="gmath-on" hidden>
+            <div class="rx-dial-body"><button type="button" class="rx-pm" data-step="-1" aria-label="1점 낮추기">−</button><output class="rx-num" id="out-gmath">85</output><button type="button" class="rx-pm" data-step="1" aria-label="1점 올리기">+</button></div>
+            <input type="range" id="in-gmath" min="40" max="100" step="1" value="85" aria-label="검정고시 수학 점수">
+            <div class="rx-scale"><span>40</span><span>100</span></div>
+          </div>
+        </div>
+      </div>
       <button type="button" class="rx-next" data-next="goal">다음</button>
     </div>
   </section>

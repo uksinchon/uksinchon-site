@@ -85,7 +85,9 @@
     var f = new FormData(form), s = { stage: f.get('stage') };
     var g = num(f.get('naesin')); s.approx = f.get('scale') === '5' && g != null;
     s.g5 = g; s.g = s.approx ? g5to9(g) : g; s.raw = num(f.get('raw')); s.sn = num(f.get('suneung')); s.ged = num(f.get('ged'));
-    s.ielts = f.get('ielts_has') === 'yes' ? num(f.get('ielts')) : null; s.chem = !!f.get('chem'); s.bio = !!f.get('bio'); s.goal = f.get('goal'); s.intake = f.get('intake'); s.budget = num(f.get('budget'));
+    s.ielts = f.get('ielts_has') === 'yes' ? num(f.get('ielts')) : null; s.chem = !!f.get('chem'); s.bio = !!f.get('bio');
+    s.gedSci = s.stage === 'ged' ? num(f.get('ged_sci')) : null; s.gedMath = s.stage === 'ged' ? num(f.get('ged_math')) : null;
+    if (s.stage === 'ged') { s.chem = true; s.bio = true; } // 검정고시 과학 응시 = 화학·생명과학 이수 s.goal = f.get('goal'); s.intake = f.get('intake'); s.budget = num(f.get('budget'));
     s.scale = f.get('scale'); s.ucl = s.stage === 'g3' && !!f.get('ucl');
     s.rawChem = s.ucl ? num(f.get('raw_chem')) : null; s.rawBio = s.ucl ? num(f.get('raw_bio')) : null; s.rawMath = s.ucl ? num(f.get('raw_math')) : null;
     if (!s.ucl) s.raw = null;
@@ -124,8 +126,8 @@
     var rsub = [['화학', s.rawChem], ['생명과학', s.rawBio], ['수학', s.rawMath]].filter(function (x) { return x[1] != null; }).map(function (x) { return x[0] + ' ' + x[1] + '%'; });
     if (rsub.length) a.push('과목 원점수 ' + rsub.join('·'));
     if (s.stage === 'g3' && s.sn != null) a.push('수능 평균 ' + s.sn + '등급');
-    if (s.stage === 'ged' && s.ged != null) a.push('검정고시 ' + s.ged + '점');
-    a.push('화학 ' + (s.chem ? 'O' : 'X') + ' · 생명과학 ' + (s.bio ? 'O' : 'X'));
+    if (s.stage === 'ged' && s.ged != null) a.push('검정고시 ' + s.ged + '점' + (s.gedSci != null ? ' · 과학 ' + s.gedSci + '점' : '') + (s.gedMath != null ? ' · 수학 ' + s.gedMath + '점' : ''));
+    if (s.stage !== 'ged') a.push('화학 ' + (s.chem ? 'O' : 'X') + ' · 생명과학 ' + (s.bio ? 'O' : 'X'));
     a.push(s.ielts != null ? 'IELTS ' + s.ielts.toFixed(1) : 'IELTS 없음');
     return a.join(' · ');
   }
@@ -272,7 +274,7 @@
     var q = new URLSearchParams(location.search), set = false;
     var put = function (name, val) { var el = form.elements[name]; if (!el || val == null || val === '') return; if (el.type === 'checkbox') el.checked = val === '1'; else el.value = val; set = true; };
     var st = q.get('stage'); if (st && STAGE[st]) { var r = form.querySelector('input[name=stage][value=' + st + ']'); if (r) { r.checked = true; set = true; } }
-    ['naesin', 'raw', 'raw_chem', 'raw_bio', 'raw_math', 'suneung', 'ged', 'scale', 'ielts', 'goal', 'intake', 'budget', 'chem', 'bio'].forEach(function (k) { if (/^[\w.\-]{1,12}$/.test(q.get(k) || '')) put(k, q.get(k)); });
+    ['naesin', 'raw', 'raw_chem', 'raw_bio', 'raw_math', 'suneung', 'ged', 'ged_sci', 'ged_math', 'scale', 'ielts', 'goal', 'intake', 'budget', 'chem', 'bio'].forEach(function (k) { if (/^[\w.\-]{1,12}$/.test(q.get(k) || '')) put(k, q.get(k)); });
     if (q.get('raw') || q.get('raw_chem') || q.get('focus') === 'ucl' || q.get('focus') === 'kcl') { if (form.elements.ucl) form.elements.ucl.checked = true; }
     var iq = q.get('ielts'); if (iq && form.elements.ielts_has) { var yes = form.querySelector('input[name=ielts_has][value=yes]'); if (yes) yes.checked = true; }
     toggleFields(); syncUcl(); stepState();

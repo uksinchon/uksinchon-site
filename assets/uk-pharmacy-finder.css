@@ -278,3 +278,5 @@ main{flex:1;position:relative;display:flex}
   .rx-toast{bottom:32px}
 }
 @media(min-width:1200px){.rx-body{grid-template-columns:390px minmax(0,1fr)}}
+.rx-ged-note{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:var(--mint2);font-size:14.5px;line-height:1.6;color:var(--deep)}
+#subj-ged .rx-dial+.rx-dial{margin-top:12px}

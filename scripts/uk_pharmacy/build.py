@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261209e"
+VER = "20261209f"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -76,9 +76,11 @@ def sn_text(rule):
     if rule == 'unknown': return '안내 없음(상담 확인)'
     return f"{rule['max']}등급 이내" + (' (재량 심사)' if rule.get('refer') else '')
 
-def ged_text(rule):
+def ged_text(rule, subj=None):
     if rule == 'unknown': return '안내 없음(상담 확인)'
-    return f"평균 {rule['min']}점 이상"
+    KO = {'math': '수학', 'sci': '과학'}
+    extra = ' · '.join(f"{KO[k]} {v}점 이상" for k, v in (subj or {}).items())
+    return f"평균 {rule['min']}점 이상" + (f" ({extra})" if extra else '')
 
 SUBJ = {'chem': '화학', 'chem_or_bio': '화학 또는 생명과학', 'chem_and_bio': '화학·생명과학', 'chem_plus': '화학 + (생명과학 또는 수학)', 'math': '수학', 'science': '과학'}
 
@@ -329,6 +331,11 @@ def build_hub():
 <div class="acad" data-for="ged" hidden>
 <div class="acad-card"><p class="acad-label">검정고시</p>
 <label class="field">검정고시 평균 점수<input name="ged" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 75"></label>
+<div class="grid ged-subj">
+<label class="field">과학 점수(선택)<input name="ged_sci" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 80"></label>
+<label class="field">수학 점수(선택)<input name="ged_math" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="예: 75"></label>
+</div>
+<p class="small">UCL·KCL·맨체스터 등 일부 학교는 평균과 별도로 과학·수학 점수 기준이 있어요. 넣으면 함께 확인합니다.</p>
 </div>
 </div>
 <div class="ucl-box" data-for="g3">
@@ -354,12 +361,14 @@ def build_hub():
 </section>
 
 <section class="dstep" data-step="3" aria-labelledby="ds3">
-<header class="dstep-head"><span class="dstep-no" aria-hidden="true">3</span><div><h3 id="ds3">고등학교에서 배운 과학 과목</h3><p>화학Ⅰ·생명과학Ⅰ 등 이수한 과목을 모두 골라 주세요. 학교마다 필수 과목이 다릅니다.</p></div></header>
+<header class="dstep-head"><span class="dstep-no" aria-hidden="true">3</span><div><h3 id="ds3">고등학교에서 배운 과학 과목</h3><p data-for="school">화학Ⅰ·생명과학Ⅰ 등 이수한 과목을 모두 골라 주세요. 학교마다 필수 과목이 다릅니다.</p><p data-for="ged" hidden>검정고시에서 <strong>과학</strong>을 응시했다면 화학·생명과학을 이수한 것으로 봅니다. 따로 고르지 않아도 됩니다.</p></div></header>
+<div data-for="school">
 <div class="chips">
 <label class="chip big"><input type="checkbox" name="chem" checked><span>화학</span></label>
 <label class="chip big"><input type="checkbox" name="bio" checked><span>생명과학</span></label>
 </div>
 <p class="small">둘 다 배우지 않았다면 모두 해제해 주세요.</p>
+</div>
 </section>
 
 <section class="dstep" data-step="4" aria-labelledby="ds4">
@@ -490,7 +499,7 @@ def build_detail(p):
         (f"{p['name']} 약대 파운데이션은 내신 몇 등급까지 지원할 수 있나요?",
          f"신촌점 정리 기준 고3(졸업) 내신은 {g_text(p['g3'])}, 고2 수료는 {g2}입니다. 필수 과목은 {subj_text(p)}입니다. 세부 조건: {e(d.get('req_g3','').replace(chr(10),' '))}"),
         (f"{p['name']} 약대 파운데이션은 수능이나 검정고시로도 지원할 수 있나요?",
-         f"수능은 {sn_text(p['sn'])}, 검정고시는 {ged_text(p['ged'])}입니다. 세부 조건: {e(d.get('req_sn_ged','').replace(chr(10),' '))}"),
+         f"수능은 {sn_text(p['sn'])}, 검정고시는 {ged_text(p['ged'], p.get('ged_subj'))}입니다. 검정고시에서 과학을 응시했다면 화학·생명과학을 이수한 것으로 봅니다. 세부 조건: {e(d.get('req_sn_ged','').replace(chr(10),' '))}"),
         (f"{p['name']} 약대를 졸업하면 한국 약사가 될 수 있나요?", e(lic)),
     ]
     course = {"@context": "https://schema.org", "@type": "Course", "name": f"{p['full']} — 약대 진학 파운데이션 ({d.get('fdn_name','').lstrip('* ').split(chr(10))[0]})",
@@ -521,7 +530,7 @@ def build_detail(p):
 <section class="section"><div class="container narrow">
 <h2>한눈에 보기</h2>
 <div class="table-wrap"><table class="kv"><tbody>
-{rows([('고3·졸업생 내신', e(g_text(p['g3']))), ('수능', e(sn_text(p['sn']))), ('고2 수료', e(g2)), ('검정고시', e(ged_text(p['ged']))), ('필수 과목', e(subj_text(p))), ('파운데이션 입학 영어', f"IELTS {p['ielts']} 이상"), ('개강', intakes(p)), ('파운데이션 학비', f"{gbp(p['fdn_fee'])}" + (f" <small>({e(p['fdn_fee_note'])})</small>" if p.get('fdn_fee_note') else '')), ('본과 1학년 학비', gbp(p['mpharm_fee'])), ('학비 총액(장학금 전)', f"<strong>{gbp(p['total'])}</strong> · {krw(p['total'])}"), ('한국 약사 면허', '보건복지부 인정 약대' if p['mohw'] else '인정 목록 외 — 졸업 후 외국학교 인정심사 거쳐 응시 가능'), ('영국 약사 인증', gphc(p))])}
+{rows([('고3·졸업생 내신', e(g_text(p['g3']))), ('수능', e(sn_text(p['sn']))), ('고2 수료', e(g2)), ('검정고시', e(ged_text(p['ged'], p.get('ged_subj')))), ('필수 과목', e(subj_text(p))), ('파운데이션 입학 영어', f"IELTS {p['ielts']} 이상"), ('개강', intakes(p)), ('파운데이션 학비', f"{gbp(p['fdn_fee'])}" + (f" <small>({e(p['fdn_fee_note'])})</small>" if p.get('fdn_fee_note') else '')), ('본과 1학년 학비', gbp(p['mpharm_fee'])), ('학비 총액(장학금 전)', f"<strong>{gbp(p['total'])}</strong> · {krw(p['total'])}"), ('한국 약사 면허', '보건복지부 인정 약대' if p['mohw'] else '인정 목록 외 — 졸업 후 외국학교 인정심사 거쳐 응시 가능'), ('영국 약사 인증', gphc(p))])}
 </tbody></table></div>
 <h2>이런 학생에게 맞습니다</h2>
 <p class="lead-box">{lines(d.get('recommended_for'))}</p>
@@ -605,7 +614,7 @@ def ph_rank_html(slug):
 
 
 def build_data():
-    keep = ['slug', 'name', 'uni_ko', 'provider', 'city', 'g2', 'g3', 'sn', 'ged', 'subj', 'subj_g2', 'ielts', 'intakes', 'intake_note', 'mohw', 'gphc', 'total', 'fdn_interview', 'raw_subj']
+    keep = ['slug', 'name', 'uni_ko', 'provider', 'city', 'g2', 'g3', 'sn', 'ged', 'ged_subj', 'subj', 'subj_g2', 'ielts', 'intakes', 'intake_note', 'mohw', 'gphc', 'total', 'fdn_interview', 'raw_subj']
     return {'updated': UPDATED, 'fx': FX, 'programs': [dict({k: p[k] for k in keep if k in p}, **ranks(p['slug'])) for p in P]}
 
 

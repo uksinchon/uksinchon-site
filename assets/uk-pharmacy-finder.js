@@ -13,7 +13,7 @@
   var STEP = { stage: 1, grade: 2, subj: 3, goal: 4, budget: 5 };
   var STAGE = { g3: '고3·졸업생', g2: '고2 수료 예정', ged: '검정고시' };
   var GOAL = { kr: '한국 약사 면허까지', uk: '영국 등 해외 약사', any: '아직 미정' };
-  var st = { stage: null, scale: '9', naesinOn: true, g: 4.0, snOn: false, sn: 5.0, ged: 85, chem: false, bio: false, none: false, goal: null, budget: null };
+  var st = { stage: null, scale: '9', naesinOn: true, g: 4.0, snOn: false, sn: 5.0, ged: 85, gsciOn: false, gsci: 85, gmathOn: false, gmath: 85, chem: false, bio: false, none: false, goal: null, budget: null };
   var DATA = null, FX = 1800, current = 'intro';
 
   var dataReady = fetch('/uk-pharmacy/data.json', { credentials: 'same-origin' })
@@ -73,12 +73,12 @@
   });
 
   /* ---------- 성적 다이얼 ---------- */
-  var fmt = function (kind, v) { return kind === 'ged' ? String(Math.round(v)) : v.toFixed(1); };
+  var fmt = function (kind, v) { return kind === 'ged' || kind === 'gsci' || kind === 'gmath' ? String(Math.round(v)) : v.toFixed(1); };
   function dialSet(kind, v) {
     var input = $('#in-' + kind), min = +input.min, max = +input.max;
     v = Math.min(max, Math.max(min, Math.round(v * 10) / 10));
     input.value = v; $('#out-' + kind).textContent = fmt(kind, v);
-    if (kind === 'naesin') st.g = v; else if (kind === 'suneung') st.sn = v; else st.ged = v;
+    if (kind === 'naesin') st.g = v; else if (kind === 'suneung') st.sn = v; else if (kind === 'gsci') st.gsci = v; else if (kind === 'gmath') st.gmath = v; else st.ged = v;
     $('#grade-error').hidden = true;
   }
   $$('.rx-dial').forEach(function (d) {
@@ -108,14 +108,23 @@
   }
   $('[data-next="subj"]').addEventListener('click', function () {
     if (st.stage === 'g3' && !st.naesinOn && !st.snOn) { var e = $('#grade-error'); e.textContent = '내신이나 수능 중 하나는 넣어 주세요.'; e.hidden = false; return; }
-    go('subj');
+    setupSubj(); go('subj');
   });
+  ['gsci', 'gmath'].forEach(function (k) {
+    $('#has-' + k).addEventListener('change', function (e) { st[k + 'On'] = e.target.checked; $('#' + k + '-on').hidden = !e.target.checked; });
+  });
+  function setupSubj() {
+    var ged = st.stage === 'ged';
+    $('#subj-school').hidden = ged; $('#subj-ged').hidden = !ged;
+    $('#q3-help').textContent = ged ? 'UCL·KCL·맨체스터 등 일부 학교는 평균과 별도로 과학·수학 점수 기준이 있어요. 알고 있다면 넣어 주세요.' : '이수 예정인 과목도 포함해서 골라 주세요. 약대는 화학이 핵심이에요.';
+    syncSubj();
+  }
 
   /* ---------- 과목 ---------- */
   var subjNext = $('[data-next="goal"]');
   function syncSubj() {
     $$('.rx-opt[data-subj]').forEach(function (b) { var on = !!st[b.dataset.subj]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    subjNext.disabled = !(st.chem || st.bio || st.none);
+    subjNext.disabled = st.stage !== 'ged' && !(st.chem || st.bio || st.none);
   }
   $$('.rx-opt[data-subj]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -135,7 +144,7 @@
     var val = {
       stage: st.stage ? STAGE[st.stage] : '',
       grade: done('grade') ? (function () { var s = profile(), a = []; if (s.g5 != null) a.push('내신 ' + s.g5.toFixed(1) + (s.scale === '5' ? '(5등급제)' : '')); if (s.sn != null) a.push('수능 ' + s.sn.toFixed(1)); if (s.ged != null) a.push('검정고시 ' + s.ged + '점'); return a.join(' · '); })() : '',
-      subj: done('subj') ? ([st.chem && '화학', st.bio && '생명과학'].filter(Boolean).join(' · ') || '아직 없음') : '',
+      subj: done('subj') ? (st.stage === 'ged' ? ['검정고시 과학', st.gsciOn && '과학 ' + st.gsci + '점', st.gmathOn && '수학 ' + st.gmath + '점'].filter(Boolean).join(' · ') : ([st.chem && '화학', st.bio && '생명과학'].filter(Boolean).join(' · ') || '아직 없음')) : '',
       goal: st.goal ? GOAL[st.goal] : '',
       budget: done('budget') || current === 'mixing' || current === 'result' ? (st.budget ? (st.budget / 1e8) + '억 원 이하' : '상관없음') : ''
     };
@@ -154,7 +163,8 @@
   /* ---------- 조제 중 → 결과 ---------- */
   var lastResult = null;
   function profile() {
-    var s = { stage: st.stage, scale: st.scale, intake: '2027-09', goal: st.goal, budget: st.budget, chem: st.chem, bio: st.bio, ielts: null, raw: null, ucl: false, rawChem: null, rawBio: null, rawMath: null, rawLast: null };
+    var ged = st.stage === 'ged';
+    var s = { stage: st.stage, scale: st.scale, intake: '2027-09', goal: st.goal, budget: st.budget, chem: ged || st.chem, bio: ged || st.bio, gedSci: ged && st.gsciOn ? st.gsci : null, gedMath: ged && st.gmathOn ? st.gmath : null, ielts: null, raw: null, ucl: false, rawChem: null, rawBio: null, rawMath: null, rawLast: null };
     var useN = st.stage !== 'ged' && st.naesinOn;
     s.g5 = useN ? st.g : null; s.approx = useN && st.scale === '5'; s.g = useN ? (s.approx ? E.g5to9(st.g) : st.g) : null;
     s.sn = st.stage === 'g3' && st.snOn ? st.sn : null; s.ged = st.stage === 'ged' ? st.ged : null;
@@ -164,8 +174,8 @@
     var a = [STAGE[s.stage]];
     if (s.g5 != null) a.push('내신 ' + s.g5.toFixed(1) + '등급(' + s.scale + '등급제)');
     if (s.sn != null) a.push('수능 ' + s.sn.toFixed(1) + '등급');
-    if (s.ged != null) a.push('검정고시 ' + s.ged + '점');
-    a.push('화학\u00a0' + (s.chem ? 'O' : 'X') + ' · 생명과학\u00a0' + (s.bio ? 'O' : 'X'));
+    if (s.ged != null) a.push('검정고시 ' + s.ged + '점' + (s.gedSci != null ? ' · 과학 ' + s.gedSci + '점' : '') + (s.gedMath != null ? ' · 수학 ' + s.gedMath + '점' : ''));
+    if (s.stage !== 'ged') a.push('화학\u00a0' + (s.chem ? 'O' : 'X') + ' · 생명과학\u00a0' + (s.bio ? 'O' : 'X'));
     return a.join(' · ');
   }
   function mix() {
