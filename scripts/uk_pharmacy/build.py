@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261209a"
+VER = "20261209b"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -159,6 +159,7 @@ MOBILE_CONTACT = re.search(r'<nav class="mobile-contact".*?</nav>', _team, re.S)
 FOOT = f'''</main>
 <footer class="site-footer"><div class="container footer-inner"><div><strong>영국유학센터 신촌점</strong><p>서울특별시 서대문구 신촌로 127, 신촌르메이르타운 3차 307호<br><a href="tel:+8223931030">02-393-1030</a></p></div><nav aria-label="하단 메뉴"><a href="https://www.ukcentre.co.kr/" target="_blank" rel="noopener noreferrer">본사 홈페이지 ↗</a><a href="https://ukvisa.kr" target="_blank" rel="noopener noreferrer">영국 학생비자 안내 ↗</a><a href="/counsel/privacy.html">개인정보 처리방침</a></nav></div></footer>
 {MOBILE_CONTACT}
+<script src="/assets/uk-pharmacy-engine.js?v={VER}" defer></script>
 <script src="/assets/uk-pharmacy.js?v={VER}" defer></script>
 </body>
 </html>
@@ -619,6 +620,12 @@ def main():
         (base / p['slug']).mkdir(exist_ok=True)
         (base / p['slug'] / 'index.html').write_text(build_detail(p), encoding='utf-8')
     (base / 'data.json').write_text(json.dumps(build_data(), ensure_ascii=False), encoding='utf-8')
+    # 약대 찾기(광고 랜딩): 검색 노출 제외(noindex), 사이트맵에도 넣지 않는다.
+    finder = (ROOT / 'scripts/uk_pharmacy/finder.html').read_text(encoding='utf-8')
+    for k, v in {'VER': VER, 'N': str(len(P)), 'MOHW_N': str(sum(1 for p in P if p['mohw'])), 'UPDATED': UPDATED}.items():
+        finder = finder.replace('{{' + k + '}}', v)
+    (base / 'finder').mkdir(exist_ok=True)
+    (base / 'finder' / 'index.html').write_text(finder, encoding='utf-8')
     paths = ['/uk-pharmacy/'] + [f"/uk-pharmacy/{p['slug']}/" for p in P]
     (ROOT / 'cms/server/uk-pharmacy-paths.js').write_text('// scripts/uk_pharmacy/build.py 가 생성\nexport const UK_PHARMACY_PATHS=' + json.dumps(paths) + ';\nexport const UK_PHARMACY_UPDATED=' + json.dumps(UPDATED) + ';\n', encoding='utf-8')
     print('built hub +', len(P), 'detail pages')

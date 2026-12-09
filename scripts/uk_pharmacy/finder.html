@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내 성적으로 도전할 수 있는 영국 약대 찾기 | 영국유학센터 신촌점</title>
+<meta name="description" content="내신·수능 등급을 넣으면 영국 약대 파운데이션 {{N}}곳 가운데 지원 기준을 충족하는 곳을 30초 만에 골라 드립니다. 한국 약사 면허 경로와 5년 학비까지 함께 확인하세요.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://uksinchon.com/uk-pharmacy/finder/">
+<meta name="theme-color" content="#0b3b37">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<meta property="og:title" content="내 성적으로 도전할 수 있는 영국 약대 찾기">
+<meta property="og:description" content="등급만 넣으면 영국 약대 파운데이션 {{N}}곳 중 지원 기준을 충족하는 곳을 바로 골라 드려요. 영국유학센터 신촌점">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://uksinchon.com/uk-pharmacy/finder/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://uksinchon.com/assets/home/team-banner-1600.webp">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/assets/uk-pharmacy-finder.css?v={{VER}}">
+<script src="/assets/meta-pixel-config.js" defer></script>
+<script src="/assets/meta-pixel.js" defer></script>
+<script src="/assets/uk-pharmacy-engine.js?v={{VER}}" defer></script>
+<script src="/assets/uk-pharmacy-finder.js?v={{VER}}" defer></script>
+</head>
+<body class="rx">
+<noscript><div class="rx-noscript"><p>약대 찾기는 JavaScript를 켜면 사용할 수 있어요. <a href="/uk-pharmacy/">영국 약대 가이드</a>에서 19곳 비교표를 보거나 <a href="https://pf.kakao.com/_VNmTxd">카카오톡</a>으로 바로 문의해 주세요.</p></div></noscript>
+
+<div class="rx-app" id="app">
+  <header class="rx-top">
+    <a class="rx-brand" href="/uk-pharmacy/" aria-label="영국 약대 가이드로 이동"><span class="rx-mark" aria-hidden="true">Rx</span><span>영국유학센터 신촌점</span></a>
+    <button type="button" class="rx-back" id="rx-back" hidden aria-label="이전 질문">← 이전</button>
+  </header>
+
+  <div class="rx-progress" id="rx-progress" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+  <main id="main">
+  <!-- 0. 시작 -->
+  <section class="rx-screen is-on" data-screen="intro" aria-labelledby="intro-title">
+    <div class="rx-float" aria-hidden="true"><span class="cap c1"></span><span class="cap c2"></span><span class="cap c3"></span><span class="cap c4"></span><span class="cap c5"></span><span class="tab t1"></span><span class="tab t2"></span></div>
+    <div class="rx-intro">
+      <p class="rx-kicker"><span>UK PHARMACY FINDER</span></p>
+      <h1 id="intro-title">내 성적으로<br>도전할 수 있는<br><em>영국 약대</em>는?</h1>
+      <p class="rx-lead">등급만 넣으면 영국 약대 파운데이션 <b>{{N}}곳</b> 가운데<br>지원 기준을 충족하는 곳을 바로 골라 드려요.</p>
+      <ul class="rx-facts">
+        <li><b>30초</b><span>질문 5개</span></li>
+        <li><b>{{MOHW_N}}곳</b><span>한국 약사 인정 과정</span></li>
+        <li><b>0건</b><span>성적 저장·전송</span></li>
+      </ul>
+      <button type="button" class="rx-capsule-btn" id="rx-start"><span>내 약대 찾기</span><span>시작 →</span></button>
+      <p class="rx-fine">회원가입 없이 이 기기 안에서만 계산해요. <span>자료 기준일 {{UPDATED}}</span></p>
+    </div>
+  </section>
+
+  <!-- 1. 학년 -->
+  <section class="rx-screen" data-screen="stage" aria-labelledby="q1">
+    <div class="rx-slip">
+      <p class="rx-step">처방 항목 <b>1</b> / 5</p>
+      <h2 id="q1">지금 어떤 상황인가요?</h2>
+      <div class="rx-options" role="radiogroup" aria-labelledby="q1">
+        <button type="button" class="rx-opt" data-q="stage" data-v="g3"><b>고3 · 졸업생</b><span>재수생 포함 · 내신 또는 수능으로 지원</span></button>
+        <button type="button" class="rx-opt" data-q="stage" data-v="g2"><b>고2 (수료 예정)</b><span>고2 내신으로 일찍 출발하는 과정</span></button>
+        <button type="button" class="rx-opt" data-q="stage" data-v="ged"><b>검정고시</b><span>검정고시 평균 점수로 지원</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 성적 -->
+  <section class="rx-screen" data-screen="grade" aria-labelledby="q2">
+    <div class="rx-slip">
+      <p class="rx-step">처방 항목 <b>2</b> / 5</p>
+      <h2 id="q2">성적을 알려 주세요</h2>
+      <p class="rx-help" id="q2-help">대략적인 평균이어도 괜찮아요.</p>
+
+      <div class="rx-dial" id="dial-naesin" data-kind="naesin">
+        <div class="rx-dial-head"><label for="in-naesin">내신 평균 등급</label>
+          <div class="rx-seg" role="group" aria-label="등급제"><button type="button" data-scale="9" class="on" aria-pressed="true">9등급제</button><button type="button" data-scale="5" aria-pressed="false">5등급제</button></div></div>
+        <div class="rx-dial-body"><button type="button" class="rx-pm" data-step="-0.1" aria-label="0.1 낮추기">−</button><output class="rx-num" id="out-naesin">4.0</output><button type="button" class="rx-pm" data-step="0.1" aria-label="0.1 올리기">+</button></div>
+        <input type="range" id="in-naesin" min="1" max="9" step="0.1" value="4" aria-label="내신 평균 등급">
+        <div class="rx-scale"><span>1</span><span>9</span></div>
+        <label class="rx-skip"><input type="checkbox" id="no-naesin"> 내신 없이 수능으로만 볼게요</label>
+      </div>
+
+      <div class="rx-dial" id="dial-suneung" data-kind="suneung">
+        <div class="rx-dial-head"><label for="in-suneung">수능 평균 등급</label>
+          <label class="rx-toggle"><input type="checkbox" id="has-suneung"><span>수능 성적도 넣기</span></label></div>
+        <div class="rx-dial-off" id="suneung-off">수능 성적이 있으면 켜 주세요. 수능으로 지원할 수 있는 학교가 늘어날 수 있어요.</div>
+        <div class="rx-dial-on" id="suneung-on" hidden>
+          <div class="rx-dial-body"><button type="button" class="rx-pm" data-step="-0.1" aria-label="0.1 낮추기">−</button><output class="rx-num" id="out-suneung">5.0</output><button type="button" class="rx-pm" data-step="0.1" aria-label="0.1 올리기">+</button></div>
+          <input type="range" id="in-suneung" min="1" max="9" step="0.1" value="5" aria-label="수능 평균 등급">
+          <div class="rx-scale"><span>1</span><span>9</span></div>
+        </div>
+      </div>
+
+      <div class="rx-dial" id="dial-ged" data-kind="ged" hidden>
+        <div class="rx-dial-head"><label for="in-ged">검정고시 평균 점수</label></div>
+        <div class="rx-dial-body"><button type="button" class="rx-pm" data-step="-1" aria-label="1점 낮추기">−</button><output class="rx-num" id="out-ged">85</output><button type="button" class="rx-pm" data-step="1" aria-label="1점 올리기">+</button></div>
+        <input type="range" id="in-ged" min="60" max="100" step="1" value="85" aria-label="검정고시 평균 점수">
+        <div class="rx-scale"><span>60</span><span>100</span></div>
+      </div>
+
+      <p class="rx-error" id="grade-error" role="alert" hidden></p>
+      <button type="button" class="rx-next" data-next="subj">다음</button>
+    </div>
+  </section>
+
+  <!-- 3. 과목 -->
+  <section class="rx-screen" data-screen="subj" aria-labelledby="q3">
+    <div class="rx-slip">
+      <p class="rx-step">처방 항목 <b>3</b> / 5</p>
+      <h2 id="q3">고등학교에서 이수한 과학 과목은?</h2>
+      <p class="rx-help">이수 예정인 과목도 포함해서 골라 주세요. 약대는 화학이 핵심이에요.</p>
+      <div class="rx-options two" role="group" aria-labelledby="q3">
+        <button type="button" class="rx-opt check" data-subj="chem" aria-pressed="false"><b>화학</b><span>화학Ⅰ·Ⅱ</span></button>
+        <button type="button" class="rx-opt check" data-subj="bio" aria-pressed="false"><b>생명과학</b><span>생명과학Ⅰ·Ⅱ</span></button>
+      </div>
+      <button type="button" class="rx-opt check none" data-subj="none" aria-pressed="false"><b>둘 다 아직 없어요</b></button>
+      <button type="button" class="rx-next" data-next="goal">다음</button>
+    </div>
+  </section>
+
+  <!-- 4. 목표 -->
+  <section class="rx-screen" data-screen="goal" aria-labelledby="q4">
+    <div class="rx-slip">
+      <p class="rx-step">처방 항목 <b>4</b> / 5</p>
+      <h2 id="q4">졸업 후 어디서 약사로 일하고 싶나요?</h2>
+      <div class="rx-options" role="radiogroup" aria-labelledby="q4">
+        <button type="button" class="rx-opt" data-q="goal" data-v="kr"><b>한국에서 약사로</b><span>보건복지부 인정 약대 위주로 볼게요</span></button>
+        <button type="button" class="rx-opt" data-q="goal" data-v="uk"><b>영국 등 해외에서</b><span>영국 약사 등록 경로로 볼게요</span></button>
+        <button type="button" class="rx-opt" data-q="goal" data-v="any"><b>아직 모르겠어요</b><span>전체를 다 보여 주세요</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 예산 -->
+  <section class="rx-screen" data-screen="budget" aria-labelledby="q5">
+    <div class="rx-slip">
+      <p class="rx-step">처방 항목 <b>5</b> / 5</p>
+      <h2 id="q5">학비 예산은 어느 정도인가요?</h2>
+      <p class="rx-help">파운데이션 1년 + 약대 4년, 5년 학비 총액 기준이에요. 생활비는 빼고 봐요.</p>
+      <div class="rx-options" role="radiogroup" aria-labelledby="q5">
+        <button type="button" class="rx-opt" data-q="budget" data-v=""><b>아직 상관없어요</b></button>
+        <button type="button" class="rx-opt" data-q="budget" data-v="200000000"><b>2억 원 이하</b></button>
+        <button type="button" class="rx-opt" data-q="budget" data-v="250000000"><b>2.5억 원 이하</b></button>
+        <button type="button" class="rx-opt" data-q="budget" data-v="300000000"><b>3억 원 이하</b></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 조제 중 -->
+  <section class="rx-screen" data-screen="mixing" aria-live="polite">
+    <div class="rx-mixing">
+      <div class="rx-bottle" aria-hidden="true"><span class="cap m1"></span><span class="cap m2"></span><span class="cap m3"></span></div>
+      <h2>처방 중이에요</h2>
+      <ul class="rx-checks">
+        <li><span></span>{{N}}개 과정 입학 기준과 대조</li>
+        <li><span></span>한국 약사 인정 여부 확인</li>
+        <li><span></span>5년 학비 총액 계산</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="rx-screen" data-screen="result" aria-labelledby="result-title">
+    <div class="rx-result" id="rx-result"></div>
+  </section>
+  </main>
+
+  <div class="rx-dock" id="rx-dock" hidden>
+    <a class="rx-kakao" id="rx-kakao" href="https://pf.kakao.com/_VNmTxd" target="_blank" rel="noopener noreferrer"><span class="k-ico" aria-hidden="true">💬</span><span><b>결과 보내고 무료 상담받기</b><small>결과가 복사돼요 · 카카오톡에 붙여넣기</small></span></a>
+  </div>
+  <div class="rx-toast" id="rx-toast" role="status" hidden></div>
+</div>
+</body>
+</html>

@@ -61,3 +61,11 @@ AI 검색(ChatGPT·Claude·Gemini·Perplexity)과 네이버·구글에서 "수�
 - Cloudflare Pages 설정(Production·Preview 모두): `UKP_ANTHROPIC_API_KEY`(암호화, 약대 전용 키 `uksinchon-ukpharmacy`. 없으면 쇼릴용 `ANTHROPIC_API_KEY`를 씀), 선택 `UKP_AI_MODEL`·`UKP_AI_DAILY_LIMIT`·`UKP_AI_IP_LIMIT`. `CMS_DB` 바인딩이 없으면 503.
 - 개인정보 처리방침에 4-1 국외 이전 항목 추가(`counsel/privacy.html#ai`). 법률 검토 권장.
 - 시험: 로컬 Wrangler + 모의 Claude 서버로 동의 전 미전송, 성적 쪽 1장만 전송, 잘못된 행 제거, 같은 IP 4번째 429, 동의 없는 요청 400 확인. 실제 Claude 호출은 키 등록 후 확인 필요.
+
+## 약대 찾기 (광고 랜딩) — `/uk-pharmacy/finder/` (2026-12-09 시안)
+- 인스타 릴스·메타 광고용 랜딩. 질문 5개(학년 → 성적 → 과학 과목 → 목표 → 예산)를 한 화면에 하나씩 묻고 "처방 결과"로 지원 기준 충족 학교를 보여 준다.
+- 판정은 `assets/uk-pharmacy-engine.js`(가이드 자가진단과 공용)와 `uk-pharmacy/data.json`을 쓴다. 기준을 바꾸려면 `data/uk-pharmacy/rules.json` 수정 후 `python3 scripts/uk_pharmacy/build.py`.
+- 화면 원본: `scripts/uk_pharmacy/finder.html`(빌드 시 `uk-pharmacy/finder/index.html` 생성), 스타일 `assets/uk-pharmacy-finder.css`, 동작 `assets/uk-pharmacy-finder.js`.
+- 검색 노출 제외(`noindex`), 사이트맵 미포함 — 가이드 허브와 검색 경쟁하지 않게.
+- Meta 픽셀: PageView + 카카오 상담 버튼 클릭 시 매개변수 없는 `Contact` 한 번. 성적·결과는 보내지 않는다. 메타 광고 전환 이벤트는 `Contact`로 설정.
+- 광고 주소 예시: `https://uksinchon.com/uk-pharmacy/finder/?utm_source=instagram&utm_medium=paid_social&utm_campaign=pharmacy_finder&utm_content=reel01`

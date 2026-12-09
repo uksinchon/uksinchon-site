@@ -120,6 +120,25 @@ window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));
             assert page.evaluate('localStorage.length')==0
             ctx.close();passed('self-diagnosis still works and sends no grades, Lead or extra event; no consent record is written')
 
+            ctx,stats=context(enabled);page=ctx.new_page();page.goto(base+'/uk-pharmacy/finder/?utm_source=instagram&utm_medium=paid_social',wait_until='networkidle')
+            expected=calls(page)
+            page.click('#rx-start');page.click('.rx-opt[data-v=g3]');page.wait_for_selector('[data-screen=grade].is-on')
+            page.click('[data-next=subj]');page.click('.rx-opt[data-subj=chem]');page.click('[data-next=goal]')
+            page.click('.rx-opt[data-v=kr]');page.wait_for_selector('[data-screen=budget].is-on');page.click('.rx-opt[data-q=budget][data-v=""]')
+            page.wait_for_selector('[data-screen=result].is-on',timeout=6000)
+            assert page.evaluate('window.__metaCalls')==expected  # 성적 입력·결과까지 추가 이벤트 없음
+            page.evaluate("document.getElementById('rx-kakao').addEventListener('click',e=>e.preventDefault())")
+            page.click('#rx-kakao')
+            assert page.evaluate('window.__metaCalls')==expected+[['track','Contact']]  # 매개변수 없는 Contact 한 번
+            page.evaluate("window.ukMetaTrack('Lead')")
+            assert page.evaluate('window.__metaCalls')==expected+[['track','Contact']]
+            assert stats['unexpected']==[] and page.evaluate('localStorage.length')==0
+            ctx.close()
+            ctx,stats=context(enabled);page=ctx.new_page();page.goto(base+'/uk-pharmacy/',wait_until='networkidle')
+            expected=calls(page);page.evaluate("window.ukMetaTrack('Contact')")
+            assert page.evaluate('window.__metaCalls')==expected
+            ctx.close();passed('finder sends PageView, then only a parameter-free Contact on the KakaoTalk button; no grades, and no Contact outside the finder')
+
             for suffix in ['/uk-pharmacy/?email=private%40example.test','/uk-pharmacy/#private-student-data',
                            '/assets/uk-pharmacy.css', '/uk-pharmacy/?utm_source=private%40example.test']:
                 ctx,stats=context(enabled);page=ctx.new_page();page.goto(base+suffix,wait_until='networkidle')

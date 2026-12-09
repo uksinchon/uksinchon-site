@@ -1,4 +1,5 @@
-/* Automatic PageView only. Never read consultation fields or send a Lead. */
+/* Automatic PageView, plus one parameter-free Contact event when a visitor taps the
+   KakaoTalk consult button on the pharmacy finder. Never read consultation fields or grades. */
 (() => {
   'use strict';
   const config = window.UK_META_PIXEL_CONFIG;
@@ -15,7 +16,7 @@
   function safePage() {
     // Meta's PageView includes the URL. Suppress tracking on unexpected URLs
     // rather than forwarding unknown query parameters or private hash values.
-    if (!['/', '/index.html', '/uk-pharmacy/', '/uk-pharmacy/index.html', '/seminar-2027/', '/seminar-2027/index.html'].includes(location.pathname)) return false;
+    if (!['/', '/index.html', '/uk-pharmacy/', '/uk-pharmacy/index.html', '/uk-pharmacy/finder/', '/uk-pharmacy/finder/index.html', '/seminar-2027/', '/seminar-2027/index.html'].includes(location.pathname)) return false;
     if (!['', '#main', '#guide', '#consultation', '#apply', '#seminar', '#undergraduate', '#postgraduate', '#english', '#team', '#stories', '#notes', '#visit', '#diagnosis', '#answer', '#compare', '#license', '#recognition', '#costs', '#faq', '#consult'].includes(location.hash)) return false;
     const url = new URL(location.href);
     for (const [name, value] of url.searchParams) {
@@ -70,6 +71,13 @@
     script.onerror = () => { loading = false; };
     document.head.appendChild(script);
   }
+
+  // Conversion for Meta ads: only 'Contact', only on the finder, never with parameters.
+  window.ukMetaTrack = (name) => {
+    if (name !== 'Contact' || !initialized || !safePage()) return;
+    if (!['/uk-pharmacy/finder/', '/uk-pharmacy/finder/index.html'].includes(location.pathname)) return;
+    window.fbq('track', 'Contact');
+  };
 
   // The site owner requested automatic loading without a consent interface.
   // Do not manufacture a visitor choice or write consent records.
