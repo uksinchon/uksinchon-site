@@ -1,6 +1,7 @@
 /* 영국 약대 가이드 (/uk-pharmacy/) — home.css 위에 얹는 페이지 스타일 */
 .ukp{--ok:#1d7a4f;--ok-bg:#e8f5ee;--chk:#9a5b00;--chk-bg:#fff3df;--no:#8a8f98;--no-bg:#f3f4f6}
-.ukp .narrow{max-width:860px}
+/* 좁은 본문도 왼쪽 끝은 다른 섹션과 맞추고, 글줄 길이만 860px로 제한 */
+.ukp .narrow>*{max-width:860px}
 .ukp .crumbs{font-size:13px;color:var(--muted);padding-top:18px}
 .ukp .crumbs a{color:var(--muted);text-decoration:none}
 .ukp .crumbs a:hover{color:var(--navy);text-decoration:underline}
