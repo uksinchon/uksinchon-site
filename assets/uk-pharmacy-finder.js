@@ -196,8 +196,8 @@
   function firstWhy(r, want) { var x = r.reasons.filter(function (z) { return z.st === want; })[0] || r.reasons[0]; return x ? x.msg : ''; }
   function card(r, kind, i, wantKR) {
     var p = r.p, tags = [];
-    if (p.mohw) tags.push('<span class="rx-tag kr">한국 약사 인정</span>');
-    else tags.push(wantKR ? '<span class="rx-tag review">인정심사 필요</span>' : '<span class="rx-tag">영국 약사 경로</span>');
+    if (p.mohw) tags.push('<span class="rx-tag kr" title="보건복지부 인정 목록 학교: 영국 약사 면허 후 바로 예비시험 응시">복지부 인정 목록</span>');
+    else tags.push(wantKR ? '<span class="rx-tag review" title="국시원 개별 인정심사를 통과하면 예비시험 응시">개별 인정심사 후 가능</span>' : '<span class="rx-tag">영국 약사 경로</span>');
     if (p.ph_avg != null) tags.push('<span class="rx-tag">영국 약대 평균 ' + Math.round(p.ph_avg) + '위</span>');
     if (p.qs != null && p.qs <= 300) tags.push('<span class="rx-tag">QS ' + p.qs + (p.qs_plus ? '+' : '') + '위</span>');
     if (r.over) tags.push('<span class="rx-tag over">예산 초과</span>');
@@ -232,7 +232,7 @@
       '<p class="rx-profile">' + esc(profileText(s)) + '<br>목표: ' + esc(GOAL[s.goal]) + (s.budget ? ' · 학비 ' + (s.budget / 1e8) + '억 원 이하' : '') + ' · ' + today + '</p>';
     if (ok.length) {
       html += '<div class="rx-count"><strong data-to="' + ok.length + '">0</strong><span>곳에 지금 성적으로<br>지원 기준을 충족해요</span></div>' +
-        '<h2 id="result-title" class="rx-sub">' + (wantKR ? '한국 약사 인정 영국 약대 기준이에요.' : '영국 약대 파운데이션 ' + DATA.programs.length + '곳 기준이에요.') + (chk.length ? ' 조건만 확인하면 되는 곳도 <b>' + chk.length + '곳</b> 더 있어요.' : '') + '</h2>';
+        '<h2 id="result-title" class="rx-sub">' + (wantKR ? '한국 약사 면허 경로 기준이에요. 인정 목록 학교를 먼저 보여 드리고, 개별 인정심사로 가능한 학교도 함께 보여 드려요.' : '영국 약대 파운데이션 ' + DATA.programs.length + '곳 기준이에요.') + (chk.length ? ' 조건만 확인하면 되는 곳도 <b>' + chk.length + '곳</b> 더 있어요.' : '') + '</h2>';
     } else if (chk.length || abroad.length) {
       html += '<div class="rx-count"><strong data-to="' + (chk.length || abroad.length) + '">0</strong><span>곳은 조건을 확인하면<br>도전해 볼 수 있어요</span></div>' +
         '<h2 id="result-title" class="rx-sub">바로 충족하는 곳은 없지만, 길이 닫힌 건 아니에요. 아래 조건을 상담에서 함께 확인해요.</h2>';
