@@ -1,0 +1,12 @@
+// 직원용 사용 안내 페이지는 로그인한 직원만 볼 수 있게 한다. 나머지 /admin 파일은 그대로 내보낸다.
+import {getSession} from '../../cms/server/api.js';
+const PRIVATE=/^\/admin\/(help|naver-help|reels-help)(\.html)?\/?$/;
+export async function onRequest(context){
+ const {request,env}=context;const url=new URL(request.url);
+ if(!PRIVATE.test(url.pathname))return context.next();
+ const user=env.CMS_DB?await getSession(request,env):null;
+ if(!user)return new Response(null,{status:302,headers:{Location:'/admin/','Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'}});
+ const res=await context.next();const out=new Response(res.body,res);
+ out.headers.set('Cache-Control','private, no-store');out.headers.set('X-Robots-Tag','noindex, nofollow');
+ return out;
+}

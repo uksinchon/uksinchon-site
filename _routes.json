@@ -1,1 +1,1 @@
-{"version":1,"include":["/","/index.html","/api/cms/*","/blog","/blog/*","/media/*","/sitemap.xml","/feed.xml","/reviews","/reviews/*","/api/uk-pharmacy/*","/pharmacy","/pharmacy/*"],"exclude":["/blog/styles.css"]}
+{"version":1,"include":["/","/index.html","/api/cms/*","/blog","/blog/*","/media/*","/sitemap.xml","/feed.xml","/reviews","/reviews/*","/api/uk-pharmacy/*","/pharmacy","/pharmacy/*","/admin/help","/admin/help.html","/admin/naver-help","/admin/naver-help.html","/admin/reels-help","/admin/reels-help.html"],"exclude":["/blog/styles.css"]}
