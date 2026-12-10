@@ -125,6 +125,7 @@ def head(title, desc, path, schema, og_type='article'):
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta property="og:site_name" content="영국유학센터 신촌점">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
