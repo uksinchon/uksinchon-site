@@ -160,7 +160,7 @@ def head(title, desc, path, schema, og_type='article'):
 _team = (ROOT / 'team/index.html').read_text(encoding='utf-8')
 MOBILE_CONTACT = re.search(r'<nav class="mobile-contact".*?</nav>', _team, re.S).group(0).replace('href="/#diagnosis"', 'href="/uk-pharmacy/#diagnosis"').replace('나의 유학진단', '약대 자가진단')
 FOOT = f'''</main>
-<footer class="site-footer"><div class="container footer-inner"><div><strong>영국유학센터 신촌점</strong><p>서울특별시 서대문구 신촌로 127, 신촌르메이르타운 3차 307호<br><a href="tel:+8223931030">02-393-1030</a></p></div><nav aria-label="하단 메뉴"><a href="https://www.ukcentre.co.kr/" target="_blank" rel="noopener noreferrer">주식회사 영국유학센터 홈페이지 ↗</a><a href="https://ukvisa.kr" target="_blank" rel="noopener noreferrer">영국 학생비자 안내 ↗</a><a href="/counsel/privacy.html">개인정보 처리방침</a></nav></div></footer>
+<footer class="site-footer"><div class="container footer-inner"><div><strong>영국유학센터 신촌점</strong><p>서울특별시 서대문구 신촌로 127, 신촌르메이르타운 3차 307호<br><a href="tel:+8223931030">02-393-1030</a></p><p class="biz-info"><small>대표 이정민 · 사업자등록번호 110-16-49543 · 통신판매업신고 제2019-서울서대문-1141호 · <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=1101649543" target="_blank" rel="noopener noreferrer">사업자정보 확인</a><br>이메일 info@uksinchon.com · 호스팅 제공 Cloudflare, Inc.</small></p></div><nav aria-label="하단 메뉴"><a href="https://www.ukcentre.co.kr/" target="_blank" rel="noopener noreferrer">주식회사 영국유학센터 홈페이지 ↗</a><a href="https://ukvisa.kr" target="_blank" rel="noopener noreferrer">영국 학생비자 안내 ↗</a><a href="/counsel/privacy.html">개인정보 처리방침</a></nav></div></footer>
 {MOBILE_CONTACT}
 <script src="/assets/uk-pharmacy-engine.js?v={VER}" defer></script>
 <script src="/assets/uk-pharmacy.js?v={VER}" defer></script>
