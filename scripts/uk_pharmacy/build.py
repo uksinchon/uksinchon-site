@@ -150,7 +150,7 @@ def head(title, desc, path, schema, og_type='article'):
 <body class="ukp">
 <a class="skip-link" href="#main">본문 바로가기</a>
 <header class="site-header"><div class="container header-inner">
-<a class="brand" href="/" aria-label="영국유학센터 신촌점 홈"><img src="/logo.png" alt="" width="54" height="43"><span><strong>영국유학센터 신촌점</strong><small>UK EDUCATION CENTRE · SINCHON</small></span></a>
+<a class="brand" href="/" aria-label="영국유학센터 신촌점 홈"><img src="/logo.png" alt="" width="54" height="43"><span><strong>영국유학센터 신촌점</strong><small>UK EDU CENTRE SINCHON OFFICE</small></span></a>
 <nav class="desktop-nav" aria-label="주요 메뉴"><a href="/#season">지금 시즌</a><a href="/#diagnosis">유학 진단</a><a href="/blog/">신촌 UK 노트</a><a href="/uk-pharmacy/" aria-current="page">영국 약대</a><a href="/team/">신촌점 소개</a><a class="nav-cta" href="/counsel/">상담 예약 <span aria-hidden="true">↗</span></a></nav>
 <details class="mobile-menu"><summary>메뉴 <span aria-hidden="true">☰</span></summary><nav aria-label="모바일 주요 메뉴"><a href="/#season">지금 시즌</a><a href="/#diagnosis">유학 진단</a><a href="/blog/">신촌 UK 노트</a><a href="/uk-pharmacy/">영국 약대 가이드</a><a href="/uk-pharmacy/#diagnosis">약대 자가진단</a><a href="/team/">신촌점 소개</a><a href="/#visit">오시는 길</a><a href="/counsel/">상담 예약 ↗</a></nav></details>
 </div></header>
@@ -168,7 +168,7 @@ FOOT = f'''</main>
 </html>
 '''
 
-ORG = {"@type": "EducationalOrganization", "@id": ORIGIN + "/#org", "name": "영국유학센터 신촌점", "alternateName": "UK Education Centre Sinchon",
+ORG = {"@type": "EducationalOrganization", "@id": ORIGIN + "/#org", "name": "영국유학센터 신촌점", "alternateName": "UK Edu Centre Sinchon Office",
        "url": ORIGIN + "/", "telephone": "+82-2-393-1030", "foundingDate": "2010",
        "address": {"@type": "PostalAddress", "streetAddress": "신촌로 127, 신촌르메이르타운 3차 307호", "addressLocality": "서대문구", "addressRegion": "서울특별시", "addressCountry": "KR"},
        "sameAs": ["https://blog.naver.com/pedu2"]}

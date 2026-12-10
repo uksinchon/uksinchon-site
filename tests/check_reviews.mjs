@@ -14,7 +14,7 @@ async function post(title,category,{publish=true}={}){
 try{
  let home=(await reader.request('/')).data;
  assert(home.includes('<!--home-reviews:start-->')&&home.includes('www.ukcentre.co.kr/review/'));
- assert(home.includes('href="/reviews/"')&&home.includes('href="https://www.ukcentre.co.kr/intro/"'));
+ assert(home.includes('href="/reviews/"')&&home.includes('href="https://www.ukcentre.co.kr/intro/#sinchon"'));
  {const early=(await reader.request('/sitemap.xml')).data;assert(!early.includes('/reviews/'),'empty, noindex review board must stay out of the sitemap');}
  pass('before any review the home keeps the three linked head-office stories and links to /reviews/ and the head-office introduction');
 
