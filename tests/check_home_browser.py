@@ -69,7 +69,7 @@ with sync_playwright() as p:
  passed('mobile and tablet widths fit without horizontal overflow; the keyboard-accessible menu closes and the bottom contact bar remains available')
 
  page.locator('#about').scroll_into_view_if_needed()
- assert page.locator('.team-card').count()==0;assert page.locator('#about a[href="https://www.ukcentre.co.kr/intro/#sinchon"]').count()==1;assert page.locator('.stats a[href="https://ukvisa.kr"]').count()==1;assert page.locator('.story-card').count()==3
+ assert page.locator('.team-card').count()==0;assert page.locator('#about a[href="/team/"]').count()==1;assert page.locator('.stats a[href="https://ukvisa.kr"]').count()==1;assert page.locator('.story-card').count()==3
  for a in page.locator('.story-card a').all():assert a.get_attribute('href').startswith('https://www.ukcentre.co.kr/review/')
  assert '파고다' not in page.locator('body').inner_text()
  passed('staff blocks removed from the home page; the centre introduction links to the head office page, the free visa card links to ukvisa.kr, and the three verified Sinchon case links load')
