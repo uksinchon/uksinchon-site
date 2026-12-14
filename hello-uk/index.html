@@ -365,6 +365,7 @@ button.pf:hover,button.pf:focus-visible{background:#F2F4FA}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<script src="/assets/ga.js?v=20261214" defer></script>
 </head>
 <body>
 <noscript><style>.app{display:none}</style><section class="diagnosis-noscript"><h1>어학연수 준비를 함께 시작해요.</h1><p>Hello UK 체크인은 JavaScript를 켜면 사용할 수 있어요. 지금 바로 신촌점에 문의하셔도 괜찮아요.</p><a href="/counsel/">상담 신청하기</a><a href="https://pf.kakao.com/_VNmTxd" target="_blank" rel="noopener noreferrer">카카오톡 문의</a><a href="/#diagnosis">메인으로 돌아가기</a></section></noscript>
@@ -949,6 +950,7 @@ button.pf:hover,button.pf:focus-visible{background:#F2F4FA}
     fd.append('관심_사항', state.chips.size ? [...state.chips].join(', ') : '-');
     fd.append('메모', state.memo || '-');
     fd.append('개인정보_동의', share ? '동의함' : '해당 없음(연락처 미전송)');
+    if (!edited && window.ukTrack) window.ukTrack('generate_lead', { form_name: 'hello_uk' });
     try { fetch(FORMSPREE, {method:'POST', body:fd, headers:{Accept:'application/json'}, keepalive:true}).catch(()=>{}); } catch(e){}
   }
 

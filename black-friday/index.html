@@ -372,6 +372,7 @@ button.pf:hover,button.pf:focus-visible{background:#F2F4FA}
 .bfchecks b{display:block;font-size:12px;letter-spacing:.04em;margin-bottom:4px;color:#A24A00}
 .bfchecks p{margin:4px 0 0}
 </style>
+<script src="/assets/ga.js?v=20261214" defer></script>
 </head>
 <body>
 <noscript><style>.app{display:none}</style><section class="diagnosis-noscript"><h1>블랙프라이데이 어학원, 함께 골라요.</h1><p>블프 체크인은 JavaScript를 켜면 사용할 수 있어요. <a href="/blog/story-89a992e7-d37e-4d15-a89b-98c39bcebdd2/">어학원별 혜택 정리 글</a>을 보거나 지금 바로 신촌점에 문의하셔도 괜찮아요.</p><a href="/counsel/">상담 신청하기</a><a href="https://pf.kakao.com/_VNmTxd" target="_blank" rel="noopener noreferrer">카카오톡 문의</a><a href="/#diagnosis">메인으로 돌아가기</a></section></noscript>
@@ -1019,6 +1020,7 @@ button.pf:hover,button.pf:focus-visible{background:#F2F4FA}
     fd.append('배경·상황_메모', state.memo || '-');
     fd.append('확인할_조건', checks().join(' / ') || '-');
     fd.append('개인정보_동의', share ? '동의함' : '해당 없음(연락처 미전송)');
+    if (!edited && window.ukTrack) window.ukTrack('generate_lead', { form_name: 'black_friday' });
     try { fetch(FORMSPREE, {method:'POST', body:fd, headers:{Accept:'application/json'}, keepalive:true}).catch(()=>{}); } catch(e){}
   }
 

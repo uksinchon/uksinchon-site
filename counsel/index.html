@@ -58,6 +58,7 @@
     }
   </style>
 <script src="/assets/back-nav.js" defer></script>
+<script src="/assets/ga.js?v=20261214" defer></script>
 </head>
 <body>
   <div class="topbar">
@@ -228,7 +229,7 @@
         ]);
         const sent = r => r.status === 'fulfilled' && r.value.ok;
         if (sent(mail) || sent(board)) {
-          form.reset(); ok.classList.remove('hide');
+          form.reset(); ok.classList.remove('hide'); if (window.ukTrack) window.ukTrack('generate_lead', { form_name: 'counsel' });
           ok.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
           err.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해 주세요. 급하시면 02-393-1030으로 전화 주세요.';

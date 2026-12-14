@@ -11,7 +11,7 @@ PUBLIC_FILES = (
     'index.html', 'logo.png', 'favicon.ico', 'apple-icon.png',
     'preview/index.html',
     'preview/pharmacy/index.html', 'preview/pharmacy/styles.css', 'preview/pharmacy/contact.js',
-    'assets/meta-pixel-config.js', 'assets/meta-pixel.js', 'assets/blog-entry.js',
+    'assets/ga.js', 'assets/meta-pixel-config.js', 'assets/meta-pixel.js', 'assets/blog-entry.js',
     'assets/home.css', 'assets/home.js', 'team/index.html', 'assets/team.css', 'assets/home/team-banner-1600.webp', 'assets/home/team-banner-768.webp', 'assets/home/sinchon-map.webp', 'assets/back-nav.js', 'assets/back-nav.css',
     'assets/home/office.jpg', 'assets/home/team-jeongmin.jpg',
     'assets/home/team-kyungmin.png', 'assets/home/team-kyungho.png',

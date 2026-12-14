@@ -143,7 +143,7 @@ def head(title, desc, path, schema, og_type='article'):
 <link rel="stylesheet" href="/assets/home.css?v=20261119i">
 <link rel="stylesheet" href="/assets/uk-pharmacy.css?v={VER}">
 <script src="/assets/home.js?v=20261208a" defer></script>
-<script src="/assets/meta-pixel-config.js" defer></script>
+<script src="/assets/ga.js?v=20261214" defer></script><script src="/assets/meta-pixel-config.js" defer></script>
 <script src="/assets/meta-pixel.js" defer></script>
 {ld}
 </head>
