@@ -130,7 +130,7 @@ def head(title, desc, path, schema, og_type='article'):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{ORIGIN}{path}">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-icon.png">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">

@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_FILES = (
-    'index.html', 'logo.png', 'favicon.ico', 'apple-icon.png',
+    'index.html', 'logo.png', 'favicon.ico', 'apple-icon.png', 'icon-192.png', 'icon-512.png',
     'preview/index.html',
     'preview/pharmacy/index.html', 'preview/pharmacy/styles.css', 'preview/pharmacy/contact.js',
     'assets/ga.js', 'assets/meta-pixel-config.js', 'assets/meta-pixel.js', 'assets/blog-entry.js',
