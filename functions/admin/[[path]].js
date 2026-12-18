@@ -1,6 +1,6 @@
 // 직원용 사용 안내 페이지는 로그인한 직원만 볼 수 있게 한다. 나머지 /admin 파일은 그대로 내보낸다.
 import {getSession} from '../../cms/server/api.js';
-const PRIVATE=/^\/admin\/(help|naver-help|reels-help)(\.html)?\/?$/;
+const PRIVATE=/^\/admin\/(help|naver-help|reels-help|blog-analysis)(\.html)?\/?$/;
 export async function onRequest(context){
  const {request,env}=context;const url=new URL(request.url);
  if(!PRIVATE.test(url.pathname))return context.next();
