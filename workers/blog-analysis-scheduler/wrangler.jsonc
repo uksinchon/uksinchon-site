@@ -1,0 +1,10 @@
+{
+  "name": "uksinchon-blog-analysis",
+  "main": "index.js",
+  "compatibility_date": "2026-10-30",
+  // 매일 한국시간 오전 7시(UTC 22:00)에 모아서 분석한다.
+  "triggers": { "crons": ["0 22 * * *"] }
+  // 리포트 메일을 받으려면 Cloudflare 이메일 라우팅에서 받는 주소를 인증한 뒤 아래를 켠다.
+  // ,"send_email": [{ "name": "REPORT_MAIL", "destination_address": "받는 주소" }]
+  // ,"vars": { "REPORT_FROM": "report@uksinchon.com", "REPORT_TO": "받는 주소" }
+}

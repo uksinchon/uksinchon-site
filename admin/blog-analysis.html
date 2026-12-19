@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>블로그 분석 | 영국유학센터 신촌점</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="stylesheet" href="/admin/editor.css"><link rel="stylesheet" href="/admin/counsel.css"><script defer src="/admin/blog-analysis.js"></script>
+<style>.ba-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}.ba-num{font-size:28px;font-weight:700}.ba-report{white-space:pre-wrap;line-height:1.7}.ba-report h3{margin:18px 0 6px;font-size:17px}.ba-bar{display:inline-block;height:10px;border-radius:3px;vertical-align:middle}.ba-own{background:#1A2E5A}.ba-comp{background:#E8432B}.ba-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}</style></head>
+<body>
+<header class="top"><a class="brand" href="/admin/">영국유학센터 신촌점<small>경쟁사 블로그 분석</small></a><nav><span id="account-name"></span><a href="/admin/">← 글쓰기 관리</a></nav></header>
+<main>
+<p id="notice" class="notice" role="status" aria-live="polite">불러오는 중입니다.</p>
+<section id="board" hidden>
+<div class="heading"><div><p class="eyebrow">BLOG ANALYSIS</p><h1>경쟁사 블로그 분석</h1></div><div class="ba-controls"><label for="pick" class="muted">리포트 날짜</label><select id="pick"></select><button id="run" type="button" hidden>지금 다시 모으기</button></div></div>
+<p class="muted">신촌지사·본사·경쟁사 네이버 블로그 14곳의 새 글을 매일 아침 자동으로 모아 분석합니다. 영국 외 국가만 다룬 글은 주제 비교에서 뺍니다.</p>
+<div class="ba-grid"><div class="card"><div class="muted">리포트 날짜</div><div id="k-date" class="ba-num">-</div></div><div class="card"><div class="muted">최근 24시간 새 글</div><div id="k-day" class="ba-num">-</div></div><div class="card"><div class="muted">최근 7일 새 글</div><div id="k-week" class="ba-num">-</div></div><div class="card"><div class="muted">놓친 주제(7일)</div><div id="k-gaps" class="ba-num">-</div></div></div>
+<div class="card"><h2>AI 분석 리포트</h2><p id="ai-note" class="muted" hidden></p><div id="analysis" class="ba-report"></div></div>
+<div class="card c-table-wrap"><h2 style="padding:12px 18px 0">주제별 글 수 (최근 7일)</h2><table class="c-table"><thead><tr><th>주제</th><th>신촌지사</th><th>본사</th><th>경쟁사</th><th></th></tr></thead><tbody id="topics"></tbody></table></div>
+<div class="card c-table-wrap"><h2 style="padding:12px 18px 0">블로그별 글 수 (최근 7일)</h2><table class="c-table"><thead><tr><th>블로그</th><th>구분</th><th>글 수</th><th>마지막 글</th></tr></thead><tbody id="blogs"></tbody></table></div>
+<div class="card c-table-wrap"><h2 style="padding:12px 18px 0">최근 24시간 새 글</h2><table class="c-table"><thead><tr><th>올린 때</th><th>블로그</th><th>제목</th></tr></thead><tbody id="posts"></tbody></table><p id="no-posts" class="muted" hidden>최근 24시간에 올라온 글이 없습니다.</p></div>
+</section>
+</main>
+</body></html>

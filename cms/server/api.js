@@ -10,6 +10,7 @@ import {submitCounsel,counselAdmin} from './counsel.js';
 import {clipsAdmin} from './clips.js';
 import {seasonAdmin} from './season.js';
 import {reelsAdmin,reelsAgent} from './reels.js';
+import {runDaily,blogAnalysisAdmin} from './blog-analysis.js';
 const REEL_BINARY=/^reels\/(music\/upload|[^/]+\/narration)$/;
 const encoder=new TextEncoder();
 const now=()=>new Date().toISOString();
@@ -61,6 +62,16 @@ export async function handleCMS(context){
    if(!equal(request.headers.get('Authorization')||'','Bearer '+expected))fail(401,'예약 실행 인증이 필요합니다.');
    if(!db||!await ready(db))fail(503,'관리자 설정과 DB 연결이 필요합니다.');
    return json(await syncNaver(env,{cron:true}));
+  }
+  if(path==='blog-analysis/cron'){
+   // 블로그 분석 예약 실행 전용(workers/blog-analysis-scheduler). 화면 로그인 대신 별도 키로 인증한다.
+   if(request.method!=='POST')fail(405,'예약 실행은 POST만 받습니다.');
+   if(!local(request,env)&&url.protocol!=='https:')fail(403,'HTTPS가 필요합니다.');
+   const expected=env.CMS_BLOG_ANALYSIS_CRON_TOKEN;
+   if(typeof expected!=='string'||expected.length<32)fail(503,'블로그 분석 예약 키가 설정되지 않았습니다.');
+   if(!equal(request.headers.get('Authorization')||'','Bearer '+expected))fail(401,'블로그 분석 예약 인증이 필요합니다.');
+   if(!db||!await ready(db))fail(503,'관리자 설정과 DB 연결이 필요합니다.');
+   return json(await runDaily(env));
   }
   if(parts[0]==='reels'&&parts[1]==='agent'&&parts[2]){
    // 렌더 서버(GitHub Actions)·예약 작업 전용. 브라우저 세션 대신 별도 키로 인증한다.
@@ -118,6 +129,11 @@ export async function handleCMS(context){
   }
   if(parts[0]==='season'){
    admin(user);try{return json(await seasonAdmin(db,parts,request.method,request.method==='GET'?null:await bodyOf(request),user));}
+   catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
+  }
+  if(parts[0]==='blog-analysis'){
+   // 로그인한 직원(관리자·작성자) 모두 볼 수 있다. 다시 모으기만 관리자.
+   try{return json(await blogAnalysisAdmin(env,parts,request.method,null,user));}
    catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
   }
   if(parts[0]==='clips'){
