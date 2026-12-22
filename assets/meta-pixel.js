@@ -13,6 +13,27 @@
   let initialized = false;
   let sent = false;
 
+  const FINDER = ['/uk-pharmacy/finder/', '/uk-pharmacy/finder/index.html'];
+  const okParam = (name, value) =>
+    (name === 'fbclid' && /^[A-Za-z0-9_.~-]{1,1000}$/.test(value)) ||
+    (/^utm_(source|medium|campaign|content|term)$/.test(name) && /^[A-Za-z0-9_.-]{1,80}$/.test(value));
+
+  // The finder is the ad landing page. Ad platforms and in-app browsers may append
+  // extra values to the link; rather than switching the pixel off for that visitor,
+  // drop the unknown values from the address first, so they are never sent to Meta.
+  function cleanFinderUrl() {
+    if (!FINDER.includes(location.pathname)) return;
+    const url = new URL(location.href);
+    let changed = false;
+    for (const [name, value] of [...url.searchParams]) {
+      if (!okParam(name, value)) { url.searchParams.delete(name); changed = true; }
+    }
+    if (url.hash) { url.hash = ''; changed = true; }
+    if (changed) {
+      try { history.replaceState(history.state, '', url.pathname + url.search); } catch (e) { /* leave the pixel off */ }
+    }
+  }
+
   function safePage() {
     // Meta's PageView includes the URL. Suppress tracking on unexpected URLs
     // rather than forwarding unknown query parameters or private hash values.
@@ -20,9 +41,7 @@
     if (!['', '#main', '#guide', '#consultation', '#apply', '#seminar', '#undergraduate', '#postgraduate', '#english', '#team', '#stories', '#notes', '#visit', '#diagnosis', '#answer', '#compare', '#license', '#recognition', '#costs', '#faq', '#consult'].includes(location.hash)) return false;
     const url = new URL(location.href);
     for (const [name, value] of url.searchParams) {
-      if (name === 'fbclid' && /^[A-Za-z0-9_.~-]{1,600}$/.test(value)) continue;
-      if (/^utm_(source|medium|campaign|content|term)$/.test(name) && /^[A-Za-z0-9_-]{1,80}$/.test(value)) continue;
-      return false;
+      if (!okParam(name, value)) return false;
     }
     return true;
   }
@@ -75,11 +94,12 @@
   // Conversion for Meta ads: only 'Contact', only on the finder, never with parameters.
   window.ukMetaTrack = (name) => {
     if (name !== 'Contact' || !initialized || !safePage()) return;
-    if (!['/uk-pharmacy/finder/', '/uk-pharmacy/finder/index.html'].includes(location.pathname)) return;
+    if (!FINDER.includes(location.pathname)) return;
     window.fbq('track', 'Contact');
   };
 
   // The site owner requested automatic loading without a consent interface.
   // Do not manufacture a visitor choice or write consent records.
+  cleanFinderUrl();
   start();
 })();

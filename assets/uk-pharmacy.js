@@ -181,7 +181,7 @@
   function message(s, picks) {
     return ['[영국 약대 자가진단 결과로 상담 요청]', '· 현재: ' + profileText(s), '· 목표: ' + GOAL[s.goal] + ' / 희망 입학: ' + INTAKE[s.intake] + (s.budget ? ' / 학비 예산: ' + (s.budget / 1e8) + '억 원 이하' : ''),
       '· 관심 학교: ' + (picks.length ? picks.join(', ') : '추천받고 싶어요')].concat(SRC.studygroup ? ['· 광고에서 본 과정명: '] : [],
-      ['· 궁금한 점: ', '', '(uksinchon.com 영국 약대 가이드 · 유입: ' + SOURCE + ')']).join('\n');
+      ['· 연락처(선택): ', '· 궁금한 점: ', '', '(uksinchon.com 영국 약대 가이드 · 유입: ' + SOURCE + ')']).join('\n');
   }
 
   var cur = null;

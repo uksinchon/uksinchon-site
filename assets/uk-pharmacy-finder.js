@@ -267,7 +267,7 @@
       '· 지원 기준 충족: ' + names(r.ok), '· 조건 확인: ' + names(r.chk)];
     if (r.abroad.length) lines.push('· 인정심사 경로: ' + names(r.abroad));
     if (SRC.studygroup) lines.push('· 광고에서 본 과정명: ');
-    lines.push('· 궁금한 점: ', '', '(uksinchon.com 약대 찾기 · 유입: ' + SRC.label + ')');
+    lines.push('· 연락처(선택): ', '· 궁금한 점: ', '', '(uksinchon.com 약대 찾기 · 유입: ' + SRC.label + ')');
     return lines.join('\n');
   }
   var toastTimer;
