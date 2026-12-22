@@ -286,3 +286,43 @@ main{flex:1;position:relative;display:flex}
 .rx-total-toggle{display:inline-flex;align-items:center;gap:6px;margin:18px 0 4px;padding:9px 14px;border:1.5px solid var(--line, #cfe3dc);border-radius:999px;background:#fff;color:var(--deep);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .rx-total-toggle span{font-weight:500;font-size:12.5px;color:var(--muted)}
 .rx-total-toggle[aria-pressed="true"]{background:var(--mint2, #eef8f4);border-color:var(--teal)}
+
+/* 결과 v2: TOP3 · 관심 학교 · 상담 안내 */
+.rx-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:30px 2px 10px}
+.rx-group-head .rx-group{margin:0}
+.rx-group-head .rx-total-toggle{margin:0;padding:6px 11px;font-size:12.5px}
+.rx-card.top{border-color:var(--teal);box-shadow:0 8px 22px rgba(15,118,110,.10)}
+.rx-pick{display:inline-block;margin:-2px 0 8px;padding:3px 9px;border-radius:999px;background:var(--deep);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:-.01em}
+.rx-act{display:flex;gap:8px;margin-top:11px}
+.rx-heart,.rx-open{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 8px;font:inherit;font-size:13.5px;font-weight:700;color:var(--deep);cursor:pointer}
+.rx-heart span{color:#e2574c;font-size:15px}
+.rx-heart[aria-pressed="true"]{background:#fff1ef;border-color:#f3b4ab;color:#a1271a}
+.rx-open{flex:0 0 auto;padding:9px 14px;color:var(--teal)}
+.rx-detail{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;line-height:1.6;color:#3a5551}
+.rx-detail p{margin:0 0 6px}
+.rx-detail a{display:inline-block;margin-top:6px;color:var(--teal);font-weight:700;text-decoration:none}
+.rx-wider{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:0 14px}
+.rx-wider summary{cursor:pointer;padding:14px 2px;font-weight:800;color:var(--deep);font-size:15px}
+.rx-wider summary small{font-weight:600;color:var(--muted);margin-left:6px}
+.rx-wider[open]{padding-bottom:14px}
+.rx-wider .rx-group{margin-top:14px}
+.rx-cta-note{max-width:452px;margin:0 auto 8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 6px 16px rgba(0,0,0,.06)}
+.rx-cta-gift{margin:0;font-size:13.5px;font-weight:700;color:var(--deep);line-height:1.45}
+.rx-cta-gift b{color:var(--teal)}
+.rx-cta-steps{display:flex;gap:6px;margin:6px 0 0;padding:0;list-style:none;counter-reset:s}
+.rx-cta-steps li{flex:1;font-size:11.5px;line-height:1.35;color:#3a5551;background:var(--mint2);border-radius:8px;padding:5px 7px;counter-increment:s}
+.rx-cta-steps li::before{content:counter(s);display:inline-grid;place-items:center;width:15px;height:15px;margin-right:4px;border-radius:50%;background:var(--teal);color:#fff;font-size:10px;font-weight:800}
+.rx-cta-time{margin:6px 0 0;font-size:11px;color:var(--muted)}
+.rx-cta-pc{max-width:none;margin:12px 0 0;box-shadow:none}
+.rx-kakao.bump{animation:rxBump .45s ease}
+@keyframes rxBump{40%{transform:scale(1.04)}}
+.rx-screen[data-screen=result]{padding-bottom:230px}
+@media(min-width:960px){.rx-screen[data-screen=result]{padding-bottom:60px}}
+.rx-dock .rx-cta-note{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.rx-dock .rx-cta-gift{flex:1 1 100%;font-size:13px}
+.rx-dock .rx-cta-steps{margin:0;flex:1}
+.rx-dock .rx-cta-steps li{font-size:12px;padding:4px 7px}
+.rx-dock .rx-cta-steps::after{content:"평일 9:30~18:30";align-self:center;font-size:11px;color:var(--muted);white-space:nowrap}
+.rx-screen[data-screen=result]{padding-bottom:200px}
+@media(min-width:960px){.rx-screen[data-screen=result]{padding-bottom:60px}}
+.rx-cards{align-items:start}
