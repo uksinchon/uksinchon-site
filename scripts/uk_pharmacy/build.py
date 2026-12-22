@@ -18,7 +18,7 @@ ORIGIN = 'https://uksinchon.com'
 UPDATED = R['updated']
 UPDATED_KO = '2026년 12월 8일'
 KAKAO = 'https://pf.kakao.com/_VNmTxd'
-VER = "20261222a"
+VER = "20261222b"
 MONTHS = {1: '1월', 3: '3월', 4: '4월', 9: '9월', 10: '10월'}
 
 # ---------- 판정 (assets/uk-pharmacy.js 와 같은 규칙) ----------
@@ -614,9 +614,17 @@ def ph_rank_html(slug):
     return f"<strong>평균 {r['ph_avg']:g}위</strong> · 최고 <strong>{who} {best}위</strong><br><small>{detail}</small>"
 
 
+def fdn_fee(slug):
+    """파운데이션 1년 학비(파운드). 27년 9월 기준 금액을 우선, 없으면 첫 금액."""
+    lines = [l for l in (D.get(slug, {}).get('fdn_fee_text') or '').split('\n') if re.search(r'£[\d,]+', l)]
+    pick = next((l for l in lines if '9월' in l), lines[0] if lines else '')
+    m = re.search(r'£([\d,]+)', pick)
+    return int(m.group(1).replace(',', '')) if m else None
+
+
 def build_data():
     keep = ['slug', 'name', 'uni_ko', 'provider', 'city', 'g2', 'g3', 'sn', 'ged', 'ged_subj', 'subj', 'subj_g2', 'ielts', 'intakes', 'intake_note', 'mohw', 'gphc', 'total', 'fdn_interview', 'raw_subj']
-    return {'updated': UPDATED, 'fx': FX, 'programs': [dict({k: p[k] for k in keep if k in p}, **ranks(p['slug'])) for p in P]}
+    return {'updated': UPDATED, 'fx': FX, 'programs': [dict({k: p[k] for k in keep if k in p}, fdn=fdn_fee(p['slug']), **ranks(p['slug'])) for p in P]}
 
 
 def main():

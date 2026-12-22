@@ -124,7 +124,7 @@ window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));
             expected=calls(page)
             page.click('#rx-start');page.click('.rx-opt[data-v=g3]');page.wait_for_selector('[data-screen=grade].is-on')
             page.click('[data-next=subj]');page.click('.rx-opt[data-subj=chem]');page.click('[data-next=goal]')
-            page.click('.rx-opt[data-v=kr]');page.wait_for_selector('[data-screen=budget].is-on');page.click('.rx-opt[data-q=budget][data-v=""]')
+            page.click('.rx-opt[data-v=kr]')
             page.wait_for_selector('[data-screen=result].is-on',timeout=6000)
             assert page.evaluate('window.__metaCalls')==expected  # 성적 입력·결과까지 추가 이벤트 없음
             page.evaluate("document.getElementById('rx-kakao').addEventListener('click',e=>e.preventDefault())")

@@ -9,8 +9,8 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
-  var ORDER = ['intro', 'stage', 'grade', 'subj', 'goal', 'budget', 'mixing', 'result'];
-  var STEP = { stage: 1, grade: 2, subj: 3, goal: 4, budget: 5 };
+  var ORDER = ['intro', 'stage', 'grade', 'subj', 'goal', 'mixing', 'result'];
+  var STEP = { stage: 1, grade: 2, subj: 3, goal: 4 };
   var STAGE = { g3: '고3·졸업생', g2: '고2 수료 예정', ged: '검정고시' };
   var GOAL = { kr: '한국 약사 면허까지', uk: '영국 등 해외 약사', any: '아직 미정' };
   var st = { stage: null, scale: '9', naesinOn: true, g: 4.0, snOn: false, sn: 5.0, ged: 85, gsciOn: false, gsci: 85, gmathOn: false, gmath: 85, chem: false, bio: false, none: false, goal: null, budget: null };
@@ -53,14 +53,14 @@
     var name = ev.state && ev.state.rx;
     if (!name || ORDER.indexOf(name) < 0) name = 'intro';
     if (name === 'mixing') { history.back(); return; }
-    if (name === 'result' && !lastResult) name = 'budget';
+    if (name === 'result' && !lastResult) name = 'goal';
     show(name, true);
   });
   $('#rx-back').addEventListener('click', function () { history.back(); });
   $('#rx-start').addEventListener('click', function () { go('stage'); });
 
   /* ---------- 객관식: 고르면 자동으로 다음 ---------- */
-  var NEXT = { stage: 'grade', goal: 'budget', budget: 'mixing' };
+  var NEXT = { stage: 'grade', goal: 'mixing' };
   $$('.rx-opt[data-q]').forEach(function (b) {
     b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', function () {
@@ -145,8 +145,7 @@
       stage: st.stage ? STAGE[st.stage] : '',
       grade: done('grade') ? (function () { var s = profile(), a = []; if (s.g5 != null) a.push('내신 ' + s.g5.toFixed(1) + (s.scale === '5' ? '(5등급제)' : '')); if (s.sn != null) a.push('수능 ' + s.sn.toFixed(1)); if (s.ged != null) a.push('검정고시 ' + s.ged + '점'); return a.join(' · '); })() : '',
       subj: done('subj') ? (st.stage === 'ged' ? ['검정고시 과학', st.gsciOn && '과학 ' + st.gsci + '점', st.gmathOn && '수학 ' + st.gmath + '점'].filter(Boolean).join(' · ') : ([st.chem && '화학', st.bio && '생명과학'].filter(Boolean).join(' · ') || '아직 없음')) : '',
-      goal: st.goal ? GOAL[st.goal] : '',
-      budget: done('budget') || current === 'mixing' || current === 'result' ? (st.budget ? (st.budget / 1e8) + '억 원 이하' : '상관없음') : ''
+      goal: st.goal ? GOAL[st.goal] : ''
     };
     $$('.rx-pad-list li').forEach(function (li) {
       var k = li.dataset.pad, v = val[k];
@@ -192,6 +191,7 @@
   }
 
   var won = function (g) { return (g * FX / 1e8).toFixed(1) + '억'; };
+  var man = function (g) { return Math.round(g * FX / 1e4).toLocaleString() + '만 원'; };
   function recFn(a, b) { return E.RANK[b.st] - E.RANK[a.st] || (a.over - b.over) || (b.p.mohw - a.p.mohw) || a.p.total - b.p.total; }
   function firstWhy(r, want) { var x = r.reasons.filter(function (z) { return z.st === want; })[0] || r.reasons[0]; return x ? x.msg : ''; }
   function card(r, kind, i, wantKR) {
@@ -205,7 +205,8 @@
     var why = kind === 'ok' ? firstWhy(r, 'ok') : firstWhy(r, 'check');
     return '<a class="rx-card ' + kind + '" style="animation-delay:' + (0.08 * i + 0.2).toFixed(2) + 's" href="/uk-pharmacy/' + esc(p.slug) + '/" target="_blank" rel="noopener">' +
       '<div class="rx-card-top"><h3>' + esc(p.uni_ko || p.name) + '<small>' + esc(p.city) + ' · ' + esc(p.provider) + '</small></h3>' +
-      '<div class="rx-fee"><b>' + won(p.total) + '</b><small>5년 학비</small></div></div>' +
+      '<div class="rx-fee">' + (p.fdn ? '<b>약 ' + man(p.fdn) + '</b><small>파운데이션 1년 학비</small>' : '<b>상담 확인</b><small>파운데이션 학비</small>') +
+      '<span class="rx-fee5">5년 총액 약 ' + won(p.total) + '</span></div></div>' +
       '<div class="rx-tags">' + tags.join('') + '</div>' + (why ? '<p class="rx-why">' + esc(why) + '</p>' : '') + '</a>';
   }
   function group(title, cls, list, kind, wantKR, limit) {
@@ -242,13 +243,16 @@
     }
     if (s.approx) html += '<p class="rx-note">5등급제 내신은 9등급제로 근사 환산해 비교했어요. 학교마다 환산 기준이 달라 상담에서 다시 확인해요.</p>';
     html += '</div>';
+    if (ok.length || chk.length || abroad.length) html += '<button type="button" class="rx-total-toggle" aria-pressed="false">5년 총액 보기 <span>(파운데이션 1년 + 약대 4년)</span></button>';
     html += group('지원 기준 충족', '', ok, 'ok', wantKR, 6);
     html += group('조건 확인이 필요한 곳', 'chk', chk, 'check', wantKR, 4);
     html += group('졸업 후 인정심사를 거치면 한국 약사 도전 가능', 'abroad', abroad, 'abroad', wantKR, 3);
     html += '<div class="rx-links"><a href="/uk-pharmacy/#compare" target="_blank" rel="noopener">19곳 전체 비교표 보기 <span>→</span></a><a href="/uk-pharmacy/#license" target="_blank" rel="noopener">한국 약사 면허 받는 과정 <span>→</span></a><button type="button" id="rx-again">처음부터 다시 하기 <span>↺</span></button></div>' +
-      '<p class="rx-disclaimer">지원 기준 충족은 합격을 뜻하지 않아요. 파운데이션 입학 인터뷰·시험, 영어 성적(대부분 IELTS 5.5~6.0), 정원과 일정에 따라 결과가 달라질 수 있어요. 학비는 1파운드=' + FX.toLocaleString() + '원, 파운데이션 1년+약대 4년 학비 총액(장학금·생활비 제외) 기준입니다. 자료 기준일 ' + esc(DATA.updated) + ' · 영국유학센터 신촌점</p>';
+      '<p class="rx-disclaimer">지원 기준 충족은 합격을 뜻하지 않아요. 파운데이션 입학 인터뷰·시험, 영어 성적(대부분 IELTS 5.5~6.0), 정원과 일정에 따라 결과가 달라질 수 있어요. 학비는 1파운드=' + FX.toLocaleString() + '원으로 계산한 파운데이션 1년 학비이고, 5년 총액은 파운데이션 1년+약대 4년 학비 합계예요(장학금·생활비 제외). 자료 기준일 ' + esc(DATA.updated) + ' · 영국유학센터 신촌점</p>';
     out.innerHTML = html;
     $$('.rx-more', out).forEach(function (b) { b.addEventListener('click', function () { b.previousElementSibling.hidden = false; b.remove(); }); });
+    var tg = $('.rx-total-toggle', out);
+    if (tg) tg.addEventListener('click', function () { var on = out.classList.toggle('show5'); tg.setAttribute('aria-pressed', on ? 'true' : 'false'); tg.firstChild.textContent = on ? '5년 총액 숨기기 ' : '5년 총액 보기 '; });
     $('#rx-again').addEventListener('click', function () { location.replace(location.pathname + location.search); });
   }
   function countUp() {
