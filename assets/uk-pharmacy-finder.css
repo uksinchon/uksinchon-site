@@ -274,7 +274,6 @@ main{flex:1;position:relative;display:flex}
   .rx-count strong{font-size:84px}
   .rx-cards{grid-template-columns:1fr 1fr}
   .rx-links{grid-template-columns:repeat(3,1fr)}
-  .rx-dock{display:none!important}
   .rx-toast{bottom:32px}
 }
 @media(min-width:1200px){.rx-body{grid-template-columns:390px minmax(0,1fr)}}
@@ -326,3 +325,13 @@ main{flex:1;position:relative;display:flex}
 .rx-screen[data-screen=result]{padding-bottom:200px}
 @media(min-width:960px){.rx-screen[data-screen=result]{padding-bottom:60px}}
 .rx-cards{align-items:start}
+
+/* PC: 상담 버튼을 화면 오른쪽 아래에 고정 */
+@media(min-width:960px){
+  .rx-kakao-pc,.rx-cta-pc{display:none!important}
+  .rx-dock{left:auto;right:28px;bottom:24px;width:400px;padding:0;background:none}
+  .rx-dock .rx-cta-note{box-shadow:0 10px 26px rgba(11,59,55,.12)}
+  .rx-dock .rx-kakao{max-width:none}
+  .rx-screen[data-screen=result]{padding-bottom:190px!important}
+  .rx-toast{bottom:190px}
+}
