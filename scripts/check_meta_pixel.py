@@ -149,7 +149,7 @@ window.fbq.callMethod=function(){window.__metaCalls.push(Array.from(arguments));
             ctx,stats=context(enabled);page=ctx.new_page()
             page.goto(base+'/uk-pharmacy/finder/?utm_source=meta&utm_medium=paid&utm_content=reel_student&utm_id=120&email=private%40example.test&fbclid=test_click_id#private',wait_until='networkidle')
             calls(page);assert stats['meta_requests']==1
-            assert page.url.endswith('/uk-pharmacy/finder/?utm_source=meta&utm_medium=paid&utm_content=reel_student&fbclid=test_click_id'), page.url
+            assert page.url.endswith('/uk-pharmacy/finder/?utm_source=meta&utm_medium=paid&utm_content=reel_student&utm_id=120&fbclid=test_click_id'), page.url
             ctx.close();passed('finder ad landing drops unknown URL values first, then still sends PageView')
 
             ctx,stats=context(enabled);page=ctx.new_page()

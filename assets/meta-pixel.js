@@ -16,7 +16,7 @@
   const FINDER = ['/uk-pharmacy/finder/', '/uk-pharmacy/finder/index.html'];
   const okParam = (name, value) =>
     (name === 'fbclid' && /^[A-Za-z0-9_.~-]{1,1000}$/.test(value)) ||
-    (/^utm_(source|medium|campaign|content|term)$/.test(name) && /^[A-Za-z0-9_.-]{1,80}$/.test(value));
+    (/^utm_(source|medium|campaign|content|term|id)$/.test(name) && /^[A-Za-z0-9_.-]{1,80}$/.test(value));
 
   // The finder is the ad landing page. Ad platforms and in-app browsers may append
   // extra values to the link; rather than switching the pixel off for that visitor,
