@@ -6,6 +6,7 @@ import {articlePage,relatedPosts} from './pages.js';
 import {syncNaver,importedItem,guardNaverPublish,readSource} from './naver.js';
 import {pilotReview,CODEX_REVIEWER} from './reviewed-pilots.js';
 import {naverAdmin} from './naver-api.js';
+import {internalPages} from './internal-pages.js';
 import {submitCounsel,counselAdmin} from './counsel.js';
 import {clipsAdmin} from './clips.js';
 import {seasonAdmin} from './season.js';
@@ -129,6 +130,7 @@ export async function handleCMS(context){
   }
   if(user.must_change)fail(403,'처음 받은 임시 비밀번호를 변경해 주세요.');
   if(path==='owner-link'&&request.method==='GET')return json({link:ownerLink(user,env)});
+  if(path==='internal-pages'&&request.method==='GET')return json({pages:await internalPages(db)});
   if(parts[0]==='posts')await ensureTrash(db);
   if(parts[0]==='naver'){
    admin(user);try{const result=await naverAdmin(path,request.method,request.method==='GET'?Object.fromEntries(url.searchParams):await bodyOf(request),env,user);return result instanceof Response?result:json(result);}

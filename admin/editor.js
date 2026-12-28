@@ -19,13 +19,20 @@ async function api(path,options={}) {
 }
 function node(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
 function bind(id,fn){$(id).addEventListener('click',()=>Promise.resolve().then(fn).catch(e=>notice(e.message,true)));}
-function signedIn(user){state.user=user;$('account-name').textContent=user.name+' · '+(user.role==='admin'?'관리자':'직원');$('account-nav').hidden=false;$('users-tab').hidden=user.role!=='admin';$('naver-tab').hidden=user.role!=='admin';$('counsel-tab').hidden=user.role!=='admin';$('clips-tab').hidden=user.role!=='admin';$('season-tab').hidden=user.role!=='admin';$('reels-tab').hidden=false;$('blog-analysis-tab').hidden=false;$('trash-view').hidden=user.role!=='admin';$('trash-filter').hidden=user.role!=='admin';if(user.role!=='admin'&&$('status-filter').value==='trash')$('status-filter').value='';$('list-title').textContent=user.role==='admin'?'전체 직원의 글':'내가 작성한 글';loadOwnerLink(user);}
+function signedIn(user){state.user=user;$('account-name').textContent=user.name+' · '+(user.role==='admin'?'관리자':'직원');$('account-nav').hidden=false;$('users-tab').hidden=user.role!=='admin';$('naver-tab').hidden=user.role!=='admin';$('counsel-tab').hidden=user.role!=='admin';$('clips-tab').hidden=user.role!=='admin';$('season-tab').hidden=user.role!=='admin';$('reels-tab').hidden=false;$('blog-analysis-tab').hidden=false;$('trash-view').hidden=user.role!=='admin';$('trash-filter').hidden=user.role!=='admin';if(user.role!=='admin'&&$('status-filter').value==='trash')$('status-filter').value='';$('list-title').textContent=user.role==='admin'?'전체 직원의 글':'내가 작성한 글';loadOwnerLink(user);loadInternalPages(user);}
 // 대표 계정에만 서버가 링크를 준다. 다른 계정에는 메뉴를 만들지 않는다.
 async function loadOwnerLink(user){
  $('owner-tab')?.remove();if(user.role!=='admin'||user.mustChange)return;
  let link;try{link=(await api('owner-link')).link;}catch{return;}
  if(!link||state.user!==user||$('owner-tab'))return;
  const a=node('a',link.label+' ↗','button');a.id='owner-tab';a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='margin-left:0;min-height:44px;padding:9px 14px;border-radius:6px';$('season-tab').after(a);
+}
+// 로그인한 모든 직원에게 보이는 업무 안내 페이지. 이름과 내용은 서버(DB)에만 있다.
+async function loadInternalPages(user){
+ document.querySelectorAll('.internal-tab').forEach(a=>a.remove());if(user.mustChange)return;
+ let pages;try{pages=(await api('internal-pages')).pages;}catch{return;}
+ if(state.user!==user)return;document.querySelectorAll('.internal-tab').forEach(a=>a.remove());
+ let last=$('blog-analysis-tab');for(const p of pages){const a=node('a',p.title,'button internal-tab');a.href='/admin/internal/'+p.slug;a.style.cssText='margin-left:0;min-height:44px;padding:9px 14px;border-radius:6px';last.after(a);last=a;}
 }
 async function enterWorkspace(){const id=new URLSearchParams(location.search).get('edit');if(id){await openPost(id);history.replaceState(null,'',location.pathname);}else await loadList();}
 async function boot(){
