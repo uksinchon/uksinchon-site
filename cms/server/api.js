@@ -32,6 +32,12 @@ async function ready(db){try{return !!await db.prepare('SELECT id FROM cms_boots
 async function session(request,env){const token=request.headers.get('Cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName(request,env)+'='))?.split('=')[1];if(!token||token.length>128)fail(401,'로그인해 주세요.');const tokenHash=await hash(token);const user=await env.CMS_DB.prepare('SELECT u.* FROM cms_sessions s JOIN cms_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.active=1').bind(tokenHash,now()).first();if(!user)fail(401,'로그인이 만료되었습니다. 다시 로그인해 주세요.');return {user,tokenHash};}
 const publicUser=u=>({id:u.id,email:u.email,name:u.name,role:u.role,mustChange:!!u.must_change});
 const admin=u=>{if(u.role!=='admin')fail(403,'관리자만 사용할 수 있습니다.');};
+// 대표 계정에만 보이는 메뉴. 이메일과 주소는 공개 저장소에 적지 않고 Pages Secret(OWNER_LINK_EMAIL, OWNER_LINK_URL)에서만 읽는다.
+function ownerLink(user,env){
+ const email=String(env.OWNER_LINK_EMAIL||'').trim().toLowerCase();
+ if(user.role!=='admin'||!email||String(user.email).toLowerCase()!==email)return null;
+ try{const u=new URL(String(env.OWNER_LINK_URL||'').trim());return u.protocol==='https:'&&u.hostname==='claude.ai'?{label:'소개 수수료 관리판',url:u.toString()}:null;}catch{return null;}
+}
 async function ownPost(db,id,user){const p=await db.prepare('SELECT p.*,EXISTS(SELECT 1 FROM cms_post_trash t WHERE t.post_id=p.id) AS is_trashed FROM cms_posts p WHERE p.id=?').bind(id).first();if(!p)fail(404,'글을 찾을 수 없습니다.');if(p.owner_id!==user.id&&user.role!=='admin')fail(403,'작성한 글만 수정할 수 있습니다.');return p;}
 async function snapshot(db,id,revision){const row=await db.prepare('SELECT snapshot FROM cms_versions WHERE post_id=? AND revision=?').bind(id,revision).first();return row?JSON.parse(row.snapshot):null;}
 async function validImages(db,post,s,previous=null){
@@ -122,6 +128,7 @@ export async function handleCMS(context){
    const salt=uuid();await db.batch([db.prepare('UPDATE cms_users SET password_salt=?,password_hash=?,must_change=0 WHERE id=?').bind(salt,await passwordHash(pass,salt),user.id),db.prepare('DELETE FROM cms_sessions WHERE user_id=? AND token_hash<>?').bind(user.id,tokenHash)]);return json({ok:true});
   }
   if(user.must_change)fail(403,'처음 받은 임시 비밀번호를 변경해 주세요.');
+  if(path==='owner-link'&&request.method==='GET')return json({link:ownerLink(user,env)});
   if(parts[0]==='posts')await ensureTrash(db);
   if(parts[0]==='naver'){
    admin(user);try{const result=await naverAdmin(path,request.method,request.method==='GET'?Object.fromEntries(url.searchParams):await bodyOf(request),env,user);return result instanceof Response?result:json(result);}

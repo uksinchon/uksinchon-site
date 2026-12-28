@@ -29,3 +29,4 @@
 .comparison-table-blot .inline-table-scroll textarea{min-width:0}
 
 #toolbar .ql-divider{display:inline-flex;align-items:center;justify-content:center}#toolbar .ql-divider span{display:block;width:16px;height:2px;background:#b9482b}#toolbar .ql-divider:hover span{background:#06c}#rich-editor .ql-editor hr.note-divider{border:0;height:2px;width:72px;background:#b9482b;margin:34px auto;cursor:default}#rich-editor .ql-editor hr.note-divider:hover{outline:3px solid #cde7ff;outline-offset:8px}
+.workspace-tabs{flex-wrap:wrap}.workspace-tabs>*{white-space:nowrap}
