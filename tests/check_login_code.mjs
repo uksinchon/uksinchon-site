@@ -34,8 +34,8 @@ console.log('PASS nothing changes until it is turned on, and only the owner can 
 // 켜기: 비밀번호 확인, 복구 번호, 메일 도착이 먼저다
 assert.equal((await call('security/staff/on',{cookie:boss,body:{password:'wrong-password-1'}})).status,400);
 assert.equal((await call('security/owner/on',{cookie:boss,body:{password:PASS}})).status,400);
-down=true;assert.equal((await call('security/staff/on',{cookie:boss,body:{password:PASS}})).status,502);down=false;
-assert.equal((await call('security/staff/on',{cookie:boss,body:{password:PASS},e:{...env,LOGIN_MAIL:undefined}})).status,502);
+down=true;assert.equal((await call('security/staff/on',{cookie:boss,body:{password:PASS}})).status,409);down=false;
+assert.equal((await call('security/staff/on',{cookie:boss,body:{password:PASS},e:{...env,LOGIN_MAIL:undefined}})).status,409);
 assert.equal((await login('staff')).body.user.name,'staff');
 const recovery=(await call('security/recovery',{cookie:boss,body:{password:PASS}})).body.codes;assert.equal(new Set(recovery).size,10);assert(recovery.every(c=>/^\d{4}(-\d{4}){3}$/.test(c)));
 for(const id of ['owner','staff'])assert.equal((await call(`security/${id}/on`,{cookie:boss,body:{password:PASS}})).status,200);

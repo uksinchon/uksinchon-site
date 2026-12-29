@@ -83,8 +83,9 @@ export async function loginSecurity(env,db,parts,method,b,owner,tokenHash,checkP
  const forget=db.prepare('DELETE FROM cms_login_devices WHERE user_id=?').bind(target.id);
  if(parts[2]==='on'){
   if(target.id===owner.id&&!(await db.prepare('SELECT count(*) n FROM cms_login_recovery WHERE user_id=? AND used_at IS NULL').bind(owner.id).first()).n)bad(400,'복구 번호를 먼저 만들어 안전한 곳에 보관해 주세요.');
+  // 502로 답하면 Cloudflare가 안내 문구 대신 자기 오류 화면을 보낼 수 있어 409를 쓴다.
   // 메일이 가지 않는 주소로 켜면 로그인할 수 없게 되므로, 안내 메일이 나간 뒤에만 켠다.
-  if(!await mail(env,target.email,'[영국유학센터 신촌점] 2단계 로그인을 시작합니다','다음 로그인부터 비밀번호를 넣은 뒤 이 메일 주소로 온 16자리 보안코드를 넣어야 합니다. 휴대폰과 태블릿에서는 로그인할 수 없고 PC에서만 됩니다.\n\n자주 쓰는 컴퓨터에서는 "이 기기 '+DAYS+'일 기억"을 고르면 그동안 코드를 넣지 않아도 됩니다.'))bad(502,'이 주소로 메일을 보내지 못해 켜지 않았습니다. Cloudflare에서 받는 주소 인증을 마쳤는지 확인해 주세요.');
+  if(!await mail(env,target.email,'[영국유학센터 신촌점] 2단계 로그인을 시작합니다','다음 로그인부터 비밀번호를 넣은 뒤 이 메일 주소로 온 16자리 보안코드를 넣어야 합니다. 휴대폰과 태블릿에서는 로그인할 수 없고 PC에서만 됩니다.\n\n자주 쓰는 컴퓨터에서는 "이 기기 '+DAYS+'일 기억"을 고르면 그동안 코드를 넣지 않아도 됩니다.'))bad(409,'이 주소로 메일을 보내지 못해 켜지 않았습니다. 이 메일로 간 Cloudflare 확인 메일의 버튼을 눌렀는지 확인한 뒤 다시 켜 주세요.');
   await db.batch([db.prepare('INSERT OR IGNORE INTO cms_login_2step(user_id,enabled_at) VALUES(?,?)').bind(target.id,later(0)),db.prepare('DELETE FROM cms_sessions WHERE user_id=? AND token_hash<>?').bind(target.id,tokenHash)]);return {ok:true};
  }
  if(parts[2]==='off'){await db.batch([db.prepare('DELETE FROM cms_login_2step WHERE user_id=?').bind(target.id),db.prepare('DELETE FROM cms_login_codes WHERE user_id=?').bind(target.id),forget]);return {ok:true};}
