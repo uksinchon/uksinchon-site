@@ -7,7 +7,7 @@ import {syncNaver,importedItem,guardNaverPublish,readSource} from './naver.js';
 import {pilotReview,CODEX_REVIEWER} from './reviewed-pilots.js';
 import {naverAdmin} from './naver-api.js';
 import {internalPages} from './internal-pages.js';
-import {studentsAdmin} from './students.js';
+import {studentsAdmin,studentScope} from './students.js';
 import {submitCounsel,counselAdmin} from './counsel.js';
 import {clipsAdmin} from './clips.js';
 import {seasonAdmin} from './season.js';
@@ -131,11 +131,11 @@ export async function handleCMS(context){
   }
   if(user.must_change)fail(403,'처음 받은 임시 비밀번호를 변경해 주세요.');
   if(path==='owner-link'&&request.method==='GET')return json({link:ownerLink(user,env)});
-  if(path==='students/menu'&&request.method==='GET')return json({show:isOwner(user,env)});
+  if(path==='students/menu'&&request.method==='GET')return json({show:!!await studentScope(db,user,isOwner(user,env))});
   if(parts[0]==='students'){
-   // 수속 고객: 관리자 중에서도 대표 계정(OWNER_LINK_EMAIL)만
-   if(!isOwner(user,env))fail(403,'대표 계정만 볼 수 있습니다.');
-   try{return json(await studentsAdmin(db,parts,request.method,request.method==='GET'?null:await bodyOf(request),user));}
+   // 수속 관리: 대표 계정(OWNER_LINK_EMAIL)은 전체, 담당자로 연결된 직원은 자기 학생만
+   const scope=await studentScope(db,user,isOwner(user,env));if(!scope)fail(403,'수속 담당으로 연결된 계정이 아닙니다. 대표님께 요청해 주세요.');
+   try{return json(await studentsAdmin(db,parts,request.method,request.method==='GET'?null:await bodyOf(request),user,scope));}
    catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
   }
   if(path==='internal-pages'&&request.method==='GET')return json({pages:await internalPages(db)});
