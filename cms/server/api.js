@@ -7,6 +7,7 @@ import {syncNaver,importedItem,guardNaverPublish,readSource} from './naver.js';
 import {pilotReview,CODEX_REVIEWER} from './reviewed-pilots.js';
 import {naverAdmin} from './naver-api.js';
 import {internalPages} from './internal-pages.js';
+import {studentsAdmin} from './students.js';
 import {submitCounsel,counselAdmin} from './counsel.js';
 import {clipsAdmin} from './clips.js';
 import {seasonAdmin} from './season.js';
@@ -34,9 +35,9 @@ async function session(request,env){const token=request.headers.get('Cookie')?.s
 const publicUser=u=>({id:u.id,email:u.email,name:u.name,role:u.role,mustChange:!!u.must_change});
 const admin=u=>{if(u.role!=='admin')fail(403,'관리자만 사용할 수 있습니다.');};
 // 대표 계정에만 보이는 메뉴. 이메일과 주소는 공개 저장소에 적지 않고 Pages Secret(OWNER_LINK_EMAIL, OWNER_LINK_URL)에서만 읽는다.
+export function isOwner(user,env){const email=String(env.OWNER_LINK_EMAIL||'').trim().toLowerCase();return !!user&&user.role==='admin'&&!user.must_change&&!!email&&String(user.email).toLowerCase()===email;}
 function ownerLink(user,env){
- const email=String(env.OWNER_LINK_EMAIL||'').trim().toLowerCase();
- if(user.role!=='admin'||!email||String(user.email).toLowerCase()!==email)return null;
+ if(!isOwner(user,env))return null;
  try{const u=new URL(String(env.OWNER_LINK_URL||'').trim());return u.protocol==='https:'&&u.hostname==='claude.ai'?{label:'소개 수수료 관리판',url:u.toString()}:null;}catch{return null;}
 }
 async function ownPost(db,id,user){const p=await db.prepare('SELECT p.*,EXISTS(SELECT 1 FROM cms_post_trash t WHERE t.post_id=p.id) AS is_trashed FROM cms_posts p WHERE p.id=?').bind(id).first();if(!p)fail(404,'글을 찾을 수 없습니다.');if(p.owner_id!==user.id&&user.role!=='admin')fail(403,'작성한 글만 수정할 수 있습니다.');return p;}
@@ -130,6 +131,13 @@ export async function handleCMS(context){
   }
   if(user.must_change)fail(403,'처음 받은 임시 비밀번호를 변경해 주세요.');
   if(path==='owner-link'&&request.method==='GET')return json({link:ownerLink(user,env)});
+  if(path==='students/menu'&&request.method==='GET')return json({show:isOwner(user,env)});
+  if(parts[0]==='students'){
+   // 수속 고객: 관리자 중에서도 대표 계정(OWNER_LINK_EMAIL)만
+   if(!isOwner(user,env))fail(403,'대표 계정만 볼 수 있습니다.');
+   try{return json(await studentsAdmin(db,parts,request.method,request.method==='GET'?null:await bodyOf(request),user));}
+   catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
+  }
   if(path==='internal-pages'&&request.method==='GET')return json({pages:await internalPages(db)});
   if(parts[0]==='posts')await ensureTrash(db);
   if(parts[0]==='naver'){
