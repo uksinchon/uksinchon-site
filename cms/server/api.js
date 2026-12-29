@@ -124,7 +124,7 @@ export async function handleCMS(context){
    const hashed=await passwordHash(given,u?.password_salt||'no-user-salt');
    if(!u||!equal(hashed,u.password_hash))fail(401,'이메일 또는 비밀번호가 일치하지 않습니다.');
    await db.prepare('DELETE FROM cms_attempts WHERE key=?').bind(accountKey).run();
-   try{const next=await beginLogin(env,db,request,u,deviceToken(request,env),(key,n)=>rateLimit(request,db,key,n,false));return next?json(next):loginResponse(request,env,u);}
+   try{const next=await beginLogin(env,db,request,u,deviceToken(request,env),(key,n)=>rateLimit(request,db,key,n,false),b);return next?json(next):loginResponse(request,env,u);}
    catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
   }
   if((path==='login/code'||path==='login/resend')&&request.method==='POST'){

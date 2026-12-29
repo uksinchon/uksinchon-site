@@ -18,11 +18,11 @@ for(const [id,role] of [['owner','admin'],['second','admin'],['staff','author']]
 let box=[],down=false;
 const LOGIN_MAIL={fetch:async(_u,o)=>{if(down)return new Response('',{status:502});box.push(JSON.parse(o.body));return new Response('sent');}};
 const O='https://site.example.test',env={CMS_DB:db,OWNER_LINK_EMAIL:'owner@example.test',LOGIN_MAIL};
-const call=async(path,{method='POST',body={},cookie='',e=env}={})=>{const r=await handleCMS({request:new Request(O+'/api/cms/'+path,{method,headers:{Origin:O,'User-Agent':'Mozilla/5.0 (Windows NT 10.0) Chrome/140','CF-IPCountry':'KR',...(cookie?{Cookie:cookie}:{}),...(method==='POST'?{'Content-Type':'application/json'}:{})},body:method==='POST'?JSON.stringify(body):undefined}),env:e});return {status:r.status,body:await r.json(),set:r.headers.getSetCookie()};};
+const call=async(path,{method='POST',body={},cookie='',e=env,h={}}={})=>{const r=await handleCMS({request:new Request(O+'/api/cms/'+path,{method,headers:{Origin:O,'User-Agent':'Mozilla/5.0 (Windows NT 10.0) Chrome/140','CF-IPCountry':'KR',...h,...(cookie?{Cookie:cookie}:{}),...(method==='POST'?{'Content-Type':'application/json'}:{})},body:method==='POST'?JSON.stringify(body):undefined}),env:e});return {status:r.status,body:await r.json(),set:r.headers.getSetCookie()};};
 const jar=r=>r.set.map(c=>c.split(';')[0]).join('; ');
 const login=(id,cookie='',e=env)=>call('login',{body:{email:id+'@example.test',password:PASS},cookie,e});
-const codeOf=()=>box.at(-1).text.match(/인증번호는 (\d{6})/)[1];
-const wrong=c=>String((+c+1)%1000000).padStart(6,'0');
+const codeOf=()=>box.at(-1).text.match(/^[a-z2-9]{16}$/m)[0];
+const wrong=c=>c.slice(0,15)+(c[15]==='a'?'b':'a');
 const calm=()=>sql.exec('DELETE FROM cms_attempts');
 // 켜기 전에는 지금과 똑같다
 let r=await login('owner');assert.equal(r.status,200);assert.equal(r.body.user.name,'owner');const boss=jar(r);
@@ -46,7 +46,7 @@ r=await login('staff');assert.equal(r.status,200);assert.equal(r.body.step,'code
 const code=codeOf();assert.equal(box.at(-1).to,'staff@example.test');assert(!box.at(-1).subject.includes(code));assert(!JSON.stringify(r.body).includes(code));
 assert(!JSON.stringify(sql.prepare('SELECT * FROM cms_login_codes').all()).includes(code));assert(!JSON.stringify(sql.prepare('SELECT * FROM cms_login_codes').all()).includes(r.body.challenge));
 let c=r.body.challenge;assert.equal((await call('login/code',{body:{challenge:c,code:wrong(code)}})).status,401);
-let ok=await call('login/code',{body:{challenge:c,code:` ${code.slice(0,3)} ${code.slice(3)} `}});assert.equal(ok.status,200);assert.equal(ok.set.length,1);assert.equal((await call('me',{method:'GET',cookie:jar(ok)})).body.user.name,'staff');
+let ok=await call('login/code',{body:{challenge:c,code:` ${code.slice(0,4).toUpperCase()} ${code.slice(4)} `}});assert.equal(ok.status,200);assert.equal(ok.set.length,1);assert.equal((await call('me',{method:'GET',cookie:jar(ok)})).body.user.name,'staff');
 assert.equal((await call('login/code',{body:{challenge:c,code}})).status,401);
 console.log('PASS the password alone gives no session, and a code works once');
 // 추측, 시간 지남, 다시 받기, 남의 번호
@@ -65,13 +65,20 @@ assert.equal((await call('login',{body:{email:'staff@example.test',password:'wro
 sql.prepare("UPDATE cms_users SET password_salt='new',password_hash=? WHERE id='staff'").run(pw(PASS,'new'));assert.equal((await login('staff',kept)).body.step,'code');
 calm();r=await login('staff');ok=await call('login/code',{body:{challenge:r.body.challenge,code:codeOf(),remember:true}});const kept2=ok.set.find(x=>x.includes('cms_device')).split(';')[0];assert.equal((await call('security/staff/forget',{cookie:boss,body:{password:PASS}})).status,200);assert.equal((await login('staff',kept2)).body.step,'code');
 console.log('PASS a remembered device skips the code only for its own account and until the password changes');
+// 휴대폰은 막고, 켜지 않은 계정은 그대로 둔다
+calm();sent=box.length;const good2={email:'staff@example.test',password:PASS};
+for(const [h,x] of [[{'User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Mobile/15E148 Safari/604.1'}],[{'User-Agent':'Mozilla/5.0 (Linux; Android 16; SM-S931N) Chrome/140 Mobile'}],[{'Sec-CH-UA-Mobile':'?1'}],[{'Sec-CH-UA-Platform':'"Android"'}],[{},{phone:true}]]){const p=await call('login',{body:{...good2,...x},h});assert.equal(p.status,403);assert.deepEqual(p.set,[]);assert.equal((await call('login',{body:{...good2,...x,password:'wrong-password-1'},h})).status,401);}
+assert.equal(box.length,sent);calm();r=await login('staff');assert.equal((await call('login/code',{body:{challenge:r.body.challenge,code:codeOf(),phone:true}})).status,403);assert.equal((await call('login/code',{body:{challenge:r.body.challenge,code:codeOf()}})).status,200);
+assert.equal((await call('login',{body:{email:'second@example.test',password:PASS,phone:true}})).body.user.name,'second');
+const codes=[];for(let i=0;i<40;i++){calm();await login('staff');codes.push(codeOf());}assert.equal(new Set(codes).size,40);assert(codes.every(c=>/[a-z]/.test(c)&&/\d/.test(c)&&!/[01ilo]/.test(c)));
+console.log('PASS phones are refused without sending mail, and every code mixes letters and digits');
 // 메일이 안 될 때: 복구 번호, 끄기
 calm();down=true;r=await login('owner');assert.equal(r.body.sent,false);assert.equal((await call('login/code',{body:{challenge:r.body.challenge,code:recovery[0].replaceAll('-',' ')}})).status,200);
 r=await login('owner');assert.equal((await call('login/code',{body:{challenge:r.body.challenge,code:recovery[0]}})).status,401);
 calm();r=await login('staff');assert.equal((await call('login/code',{body:{challenge:r.body.challenge,code:recovery[1]}})).status,401);down=false;
 assert.equal((await call('security/staff/off',{cookie:boss,body:{password:PASS}})).status,200);assert.equal((await login('staff')).body.user.name,'staff');
 sql.prepare("UPDATE cms_users SET active=0 WHERE id='owner'").run();calm();assert.equal((await login('owner')).status,401);sql.prepare("UPDATE cms_users SET active=1 WHERE id='owner'").run();
-const seen=(await call('security',{method:'GET',cookie:boss})).body;assert.equal(seen.recoveryLeft,9);const how=new Set(seen.log.map(l=>l.how));for(const h of ['password','code','wrong','device','recovery'])assert(how.has(h),h);assert.equal(seen.log[0].device,'윈도우 크롬');
+const seen=(await call('security',{method:'GET',cookie:boss})).body;assert.equal(seen.recoveryLeft,9);const how=new Set(seen.log.map(l=>l.how));for(const h of ['password','code','wrong','device','recovery','phone'])assert(how.has(h),h);assert.equal(seen.log[0].device,'윈도우 크롬');
 const dump=JSON.stringify(['codes','devices','recovery','log'].map(t=>sql.prepare('SELECT * FROM cms_login_'+t).all()));for(const x of [...recovery.map(x=>x.replaceAll('-','')),kept.split('=')[1],kept2.split('=')[1]])assert(!dump.includes(x));
 console.log('PASS recovery codes work once for the owner, staff can be switched off, and no secret is stored as is');
 const routes=JSON.parse(readFileSync(new URL('../_routes.json',import.meta.url),'utf8'));for(const p of ['/admin/security','/admin/security/','/admin/security.html'])assert(routes.include.includes(p));
