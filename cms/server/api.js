@@ -61,7 +61,7 @@ async function validImages(db,post,s,previous=null){
 async function factReview(db,id,revision){return db.prepare("SELECT e.actor_id,e.created_at,e.revision,u.name FROM cms_events e JOIN cms_users u ON u.id=e.actor_id WHERE e.post_id=? AND e.revision=? AND e.action='factcheck' ORDER BY e.created_at DESC,e.id DESC LIMIT 1").bind(id,revision).first();}
 async function currentReview(db,post,s){return await factReview(db,post.id,post.revision)||pilotReview(s,await importedItem(db,post.id),post);}
 async function rateLimit(request,db,prefix,limit=60,byIP=true){const key=await hash(prefix+':'+(byIP?(request.headers.get('CF-Connecting-IP')||'local'):'account'));const stamp=now();await db.prepare('INSERT INTO cms_attempts(key,count,expires_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN expires_at<? THEN 1 ELSE count+1 END, expires_at=CASE WHEN expires_at<? THEN excluded.expires_at ELSE expires_at END').bind(key,new Date(Date.now()+900000).toISOString(),stamp,stamp).run();const row=await db.prepare('SELECT count FROM cms_attempts WHERE key=?').bind(key).first();if(row.count>limit)fail(429,'로그인 시도가 많습니다. 15분 뒤 다시 시도해 주세요.');return key;}
-async function loginResponse(request,env,user){const token=b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[^a-zA-Z0-9]/g,'')+uuid();const tokenHash=await hash(token);await env.CMS_DB.batch([env.CMS_DB.prepare('DELETE FROM cms_sessions WHERE expires_at<?').bind(now()),env.CMS_DB.prepare('INSERT INTO cms_sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').bind(tokenHash,user.id,new Date(Date.now()+28800000).toISOString())]);return json({user:publicUser(user)},200,{'Set-Cookie':cookie(request,env,token)});}
+async function loginResponse(request,env,user,more){const token=b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[^a-zA-Z0-9]/g,'')+uuid();const tokenHash=await hash(token);await env.CMS_DB.batch([env.CMS_DB.prepare('DELETE FROM cms_sessions WHERE expires_at<?').bind(now()),env.CMS_DB.prepare('INSERT INTO cms_sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').bind(tokenHash,user.id,new Date(Date.now()+28800000).toISOString())]);return json({user:publicUser(user),...more},200,{'Set-Cookie':cookie(request,env,token)});}
 export async function handleCMS(context){
  const {request,env}=context;const db=env.CMS_DB;const url=new URL(request.url);const path=url.pathname.replace(/^\/api\/cms\/?/,'').replace(/\/$/,'');const parts=path.split('/');
  try {
@@ -124,7 +124,7 @@ export async function handleCMS(context){
    const hashed=await passwordHash(given,u?.password_salt||'no-user-salt');
    if(!u||!equal(hashed,u.password_hash))fail(401,'이메일 또는 비밀번호가 일치하지 않습니다.');
    await db.prepare('DELETE FROM cms_attempts WHERE key=?').bind(accountKey).run();
-   try{const next=await beginLogin(env,db,request,u,deviceToken(request,env),(key,n)=>rateLimit(request,db,key,n,false),b);return next?json(next):loginResponse(request,env,u);}
+   try{const next=await beginLogin(env,db,request,u,deviceToken(request,env),(key,n)=>rateLimit(request,db,key,n,false),b);return next?.step?json(next):loginResponse(request,env,u,next);}
    catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
   }
   if((path==='login/code'||path==='login/resend')&&request.method==='POST'){

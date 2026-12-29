@@ -34,13 +34,27 @@ console.log('PASS nothing changes until it is turned on, and only the owner can 
 // 켜기: 비밀번호 확인, 복구 번호, 메일 도착이 먼저다
 assert.equal((await call('security/staff/on',{cookie:boss,body:{password:'wrong-password-1'}})).status,400);
 assert.equal((await call('security/owner/on',{cookie:boss,body:{password:PASS}})).status,400);
-down=true;assert.equal((await call('security/staff/on',{cookie:boss,body:{password:PASS}})).status,409);down=false;
-assert.equal((await call('security/staff/on',{cookie:boss,body:{password:PASS},e:{...env,LOGIN_MAIL:undefined}})).status,409);
-assert.equal((await login('staff')).body.user.name,'staff');
 const recovery=(await call('security/recovery',{cookie:boss,body:{password:PASS}})).body.codes;assert.equal(new Set(recovery).size,10);assert(recovery.every(c=>/^\d{4}(-\d{4}){3}$/.test(c)));
+for(const e of [env,{...env,LOGIN_MAIL:undefined}]){down=true;const x=await call('security/owner/on',{cookie:boss,body:{password:PASS},e});assert.equal(x.status,409);assert.match(x.body.error,/확인 메일/);down=false;}
+assert.equal((await login('owner')).body.user.name,'owner');
 for(const id of ['owner','staff'])assert.equal((await call(`security/${id}/on`,{cookie:boss,body:{password:PASS}})).status,200);
 assert.equal((await call('me',{method:'GET',cookie:staff})).status,401);assert.equal((await call('me',{method:'GET',cookie:boss})).status,200);
 console.log('PASS turning it on needs the password, recovery codes and a mail that really goes out');
+// 메일이 아직 가지 않는 직원: 대기로 두고, 메일이 처음 나갈 때 켜진다
+const row=async()=>(await call('security',{method:'GET',cookie:boss})).body.users.find(u=>u.id==='second'),two={email:'second@example.test',password:PASS};
+let w=await login('second');const before=jar(w);assert.equal(w.body.mailWaiting,undefined);
+down=true;w=await call('security/second/on',{cookie:boss,body:{password:PASS}});assert.equal(w.status,200);assert.equal(w.body.waiting,true);
+assert.equal((await call('me',{method:'GET',cookie:before})).status,401);w=await row();assert(w.waiting&&!w.enabled_at);
+for(let i=0;i<10;i++){calm();w=await login('second');assert.equal(w.body.user.name,'second');assert.equal(w.body.mailWaiting,true);}
+const inside=jar(w);assert.equal((await call('login',{body:{...two,phone:true}})).status,403);
+assert.equal((await call('login',{body:{...two,password:'wrong-password-1'}})).status,401);assert((await row()).waiting);
+down=false;calm();w=await login('second');assert.equal(w.body.step,'code');assert.equal(w.body.user,undefined);assert.deepEqual(w.set,[]);assert.equal((await call('me',{method:'GET',cookie:inside})).status,401);
+assert.equal((await call('login/code',{body:{challenge:w.body.challenge,code:codeOf()}})).body.user.name,'second');w=await row();assert(w.enabled_at&&!w.waiting);
+down=true;w=await login('second');assert.equal(w.body.step,'code');assert.equal(w.body.user,undefined);assert.deepEqual(w.set,[]);
+w=await call('security/second/on',{cookie:boss,body:{password:PASS}});assert.equal(w.body.waiting,undefined);assert(!(await row()).waiting);
+await call('security/second/off',{cookie:boss,body:{password:PASS}});await call('security/second/on',{cookie:boss,body:{password:PASS}});assert((await row()).waiting);await call('security/second/off',{cookie:boss,body:{password:PASS}});down=false;
+w=await row();assert(!w.waiting&&!w.enabled_at);assert.equal((await login('second')).body.mailWaiting,undefined);calm();
+console.log('PASS an account whose mail is not ready waits without a lockout, turns on with the first mail and never falls back');
 // 로그인
 r=await login('staff');assert.equal(r.status,200);assert.equal(r.body.step,'code');assert.deepEqual(r.set,[]);assert.equal(r.body.user,undefined);assert.equal(r.body.sentTo,'st***@example.test');
 const code=codeOf();assert.equal(box.at(-1).to,'staff@example.test');assert(!box.at(-1).subject.includes(code));assert(!JSON.stringify(r.body).includes(code));
@@ -78,7 +92,7 @@ r=await login('owner');assert.equal((await call('login/code',{body:{challenge:r.
 calm();r=await login('staff');assert.equal((await call('login/code',{body:{challenge:r.body.challenge,code:recovery[1]}})).status,401);down=false;
 assert.equal((await call('security/staff/off',{cookie:boss,body:{password:PASS}})).status,200);assert.equal((await login('staff')).body.user.name,'staff');
 sql.prepare("UPDATE cms_users SET active=0 WHERE id='owner'").run();calm();assert.equal((await login('owner')).status,401);sql.prepare("UPDATE cms_users SET active=1 WHERE id='owner'").run();
-const seen=(await call('security',{method:'GET',cookie:boss})).body;assert.equal(seen.recoveryLeft,9);const how=new Set(seen.log.map(l=>l.how));for(const h of ['password','code','wrong','device','recovery','phone'])assert(how.has(h),h);assert.equal(seen.log[0].device,'윈도우 크롬');
+const seen=(await call('security',{method:'GET',cookie:boss})).body;assert.equal(seen.recoveryLeft,9);const how=new Set(seen.log.map(l=>l.how));for(const h of ['password','code','wrong','device','recovery','phone','waiting'])assert(how.has(h),h);assert.equal(seen.log[0].device,'윈도우 크롬');
 const dump=JSON.stringify(['codes','devices','recovery','log'].map(t=>sql.prepare('SELECT * FROM cms_login_'+t).all()));for(const x of [...recovery.map(x=>x.replaceAll('-','')),kept.split('=')[1],kept2.split('=')[1]])assert(!dump.includes(x));
 console.log('PASS recovery codes work once for the owner, staff can be switched off, and no secret is stored as is');
 const routes=JSON.parse(readFileSync(new URL('../_routes.json',import.meta.url),'utf8'));for(const p of ['/admin/security','/admin/security/','/admin/security.html'])assert(routes.include.includes(p));

@@ -2,6 +2,7 @@
 // 보안코드, 기억한 기기, 복구 번호는 원래 값을 저장하지 않고 해시만 저장한다.
 const SCHEMA=[
  'CREATE TABLE IF NOT EXISTS cms_login_2step (user_id TEXT PRIMARY KEY, enabled_at TEXT NOT NULL)',
+ 'CREATE TABLE IF NOT EXISTS cms_login_waiting (user_id TEXT PRIMARY KEY, since TEXT NOT NULL)',
  'CREATE TABLE IF NOT EXISTS cms_login_codes (user_id TEXT PRIMARY KEY, id_hash TEXT NOT NULL UNIQUE, code_hash TEXT NOT NULL, tries INTEGER NOT NULL, expires_at TEXT NOT NULL)',
  'CREATE TABLE IF NOT EXISTS cms_login_devices (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, password_salt TEXT NOT NULL, expires_at TEXT NOT NULL)',
  'CREATE TABLE IF NOT EXISTS cms_login_recovery (code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, used_at TEXT)',
@@ -36,15 +37,28 @@ async function sendCode(env,db,request,user,idHash){
  await db.prepare('INSERT INTO cms_login_codes(user_id,id_hash,code_hash,tries,expires_at) VALUES(?,?,?,0,?) ON CONFLICT(user_id) DO UPDATE SET id_hash=excluded.id_hash,code_hash=excluded.code_hash,tries=0,expires_at=excluded.expires_at').bind(user.id,idHash,await sha(idHash+':'+code),later(MINUTES*6e4)).run();
  return mail(env,user.email,'[영국유학센터 신촌점] 로그인 보안코드',['로그인 보안코드입니다. 복사해서 로그인 화면에 붙여 넣어 주세요.','',code,'',MINUTES+'분 안에 한 번만 쓸 수 있습니다.','요청한 기기: '+device(request),'','직접 로그인하지 않았다면 비밀번호가 새어 나갔을 수 있습니다. 이 코드를 아무에게도 알려 주지 말고, 바로 비밀번호를 바꾼 뒤 대표님께 알려 주세요.'].join('\n'));
 }
-// 비밀번호가 맞은 다음에 부른다. 로그인시켜도 되면 null, 보안코드가 필요하면 화면에 줄 내용을 돌려준다.
+const codeStep=(user,id,sent)=>({step:'code',challenge:id,sentTo:masked(user.email),sent,minutes:MINUTES,days:DAYS});
+// 켜면서 그 계정의 다른 로그인을 모두 끊는다. keep은 지금 쓰는 대표의 로그인.
+const cutOff=(db,id,keep)=>db.prepare('DELETE FROM cms_sessions WHERE user_id=? AND token_hash<>?').bind(id,keep);
+const turnOn=(db,id,keep)=>db.batch([db.prepare('INSERT OR IGNORE INTO cms_login_2step(user_id,enabled_at) VALUES(?,?)').bind(id,later(0)),db.prepare('DELETE FROM cms_login_waiting WHERE user_id=?').bind(id),cutOff(db,id,keep)]);
+// 비밀번호가 맞은 다음에 부른다. 로그인시켜도 되면 null(메일을 기다리는 계정은 mailWaiting), 보안코드가 필요하면 화면에 줄 내용을 돌려준다.
 export async function beginLogin(env,db,request,user,deviceToken,limit,b){
  await ensure(db);
- if(!await on(db,user.id)){await log(db,request,user,'password');return null;}
+ if(!await on(db,user.id)){
+  // 대표가 켰지만 아직 메일이 가지 않는 계정. 로그인할 때마다 보내 보고, 처음 나간 때부터 보안코드를 요구한다.
+  // 한 번 켜진 뒤에는 메일이 실패해도 비밀번호만으로 들어올 수 없다.
+  if(!await db.prepare('SELECT user_id FROM cms_login_waiting WHERE user_id=?').bind(user.id).first()){await log(db,request,user,'password');return null;}
+  await onlyPC(db,request,user,b);
+  const id=secret();
+  if(!await sendCode(env,db,request,user,await sha(id))){await log(db,request,user,'waiting');return {mailWaiting:true};}
+  await turnOn(db,user.id,'');
+  return codeStep(user,id,true);
+ }
  await onlyPC(db,request,user,b);
  if(deviceToken&&deviceToken.length<=128&&await db.prepare('SELECT user_id FROM cms_login_devices WHERE token_hash=? AND user_id=? AND password_salt=? AND expires_at>?').bind(await sha(deviceToken),user.id,user.password_salt,later(0)).first()){await log(db,request,user,'device');return null;}
  await limit('login-mail:'+user.id,8);
  const id=secret(),sent=await sendCode(env,db,request,user,await sha(id));
- return {step:'code',challenge:id,sentTo:masked(user.email),sent,minutes:MINUTES,days:DAYS};
+ return codeStep(user,id,sent);
 }
 const waiting=async(db,b)=>{const id=String(b.challenge||'');const row=id.length===64?await db.prepare('SELECT u.*,c.id_hash FROM cms_login_codes c JOIN cms_users u ON u.id=c.user_id WHERE c.id_hash=? AND c.expires_at>? AND u.active=1').bind(await sha(id),later(0)).first():null;return row||bad(401,'인증 시간이 지났습니다. 처음부터 다시 로그인해 주세요.');};
 export async function resendCode(env,db,request,b,limit){
@@ -69,7 +83,7 @@ export async function finishLogin(db,request,b){
 export async function loginSecurity(env,db,parts,method,b,owner,tokenHash,checkPassword){
  await ensure(db);
  if(parts.length===1&&method==='GET'){
-  const users=(await db.prepare('SELECT u.id,u.name,u.email,u.role,u.active,t.enabled_at,(SELECT count(*) FROM cms_login_devices d WHERE d.user_id=u.id AND d.password_salt=u.password_salt AND d.expires_at>?) devices FROM cms_users u LEFT JOIN cms_login_2step t ON t.user_id=u.id ORDER BY u.created_at').bind(later(0)).all()).results;
+  const users=(await db.prepare('SELECT u.id,u.name,u.email,u.role,u.active,t.enabled_at,w.since waiting,(SELECT count(*) FROM cms_login_devices d WHERE d.user_id=u.id AND d.password_salt=u.password_salt AND d.expires_at>?) devices FROM cms_users u LEFT JOIN cms_login_2step t ON t.user_id=u.id LEFT JOIN cms_login_waiting w ON w.user_id=u.id ORDER BY u.created_at').bind(later(0)).all()).results;
   return {me:owner.id,users,recoveryLeft:(await db.prepare('SELECT count(*) n FROM cms_login_recovery WHERE user_id=? AND used_at IS NULL').bind(owner.id).first()).n,log:(await db.prepare('SELECT l.at,l.how,l.device,l.country,u.name FROM cms_login_log l JOIN cms_users u ON u.id=l.user_id ORDER BY l.at DESC LIMIT 60').all()).results};
  }
  if(method!=='POST')bad(404,'요청을 찾을 수 없습니다.');
@@ -84,11 +98,15 @@ export async function loginSecurity(env,db,parts,method,b,owner,tokenHash,checkP
  if(parts[2]==='on'){
   if(target.id===owner.id&&!(await db.prepare('SELECT count(*) n FROM cms_login_recovery WHERE user_id=? AND used_at IS NULL').bind(owner.id).first()).n)bad(400,'복구 번호를 먼저 만들어 안전한 곳에 보관해 주세요.');
   // 502로 답하면 Cloudflare가 안내 문구 대신 자기 오류 화면을 보낼 수 있어 409를 쓴다.
-  // 메일이 가지 않는 주소로 켜면 로그인할 수 없게 되므로, 안내 메일이 나간 뒤에만 켠다.
-  if(!await mail(env,target.email,'[영국유학센터 신촌점] 2단계 로그인을 시작합니다','다음 로그인부터 비밀번호를 넣은 뒤 이 메일 주소로 온 16자리 보안코드를 넣어야 합니다. 휴대폰과 태블릿에서는 로그인할 수 없고 PC에서만 됩니다.\n\n자주 쓰는 컴퓨터에서는 "이 기기 '+DAYS+'일 기억"을 고르면 그동안 코드를 넣지 않아도 됩니다.'))bad(409,'이 주소로 메일을 보내지 못해 켜지 않았습니다. 이 메일로 간 Cloudflare 확인 메일의 버튼을 눌렀는지 확인한 뒤 다시 켜 주세요.');
-  await db.batch([db.prepare('INSERT OR IGNORE INTO cms_login_2step(user_id,enabled_at) VALUES(?,?)').bind(target.id,later(0)),db.prepare('DELETE FROM cms_sessions WHERE user_id=? AND token_hash<>?').bind(target.id,tokenHash)]);return {ok:true};
+  // 메일이 가지 않는 주소로 켜면 로그인할 수 없게 된다. 대표 계정은 켜지 않고, 다른 계정은 메일이 갈 때까지 기다리게 한다.
+  if(!await mail(env,target.email,'[영국유학센터 신촌점] 2단계 로그인을 시작합니다','다음 로그인부터 비밀번호를 넣은 뒤 이 메일 주소로 온 16자리 보안코드를 넣어야 합니다. 휴대폰과 태블릿에서는 로그인할 수 없고 PC에서만 됩니다.\n\n자주 쓰는 컴퓨터에서는 "이 기기 '+DAYS+'일 기억"을 고르면 그동안 코드를 넣지 않아도 됩니다.')){
+   if(target.id===owner.id)bad(409,'이 주소로 메일을 보내지 못해 켜지 않았습니다. 이 메일로 간 Cloudflare 확인 메일의 버튼을 눌렀는지 확인한 뒤 다시 켜 주세요.');
+   if(await on(db,target.id))return {ok:true};
+   await db.batch([db.prepare('INSERT OR IGNORE INTO cms_login_waiting(user_id,since) VALUES(?,?)').bind(target.id,later(0)),cutOff(db,target.id,tokenHash)]);return {ok:true,waiting:true};
+  }
+  await turnOn(db,target.id,tokenHash);return {ok:true};
  }
- if(parts[2]==='off'){await db.batch([db.prepare('DELETE FROM cms_login_2step WHERE user_id=?').bind(target.id),db.prepare('DELETE FROM cms_login_codes WHERE user_id=?').bind(target.id),forget]);return {ok:true};}
+ if(parts[2]==='off'){await db.batch([db.prepare('DELETE FROM cms_login_2step WHERE user_id=?').bind(target.id),db.prepare('DELETE FROM cms_login_waiting WHERE user_id=?').bind(target.id),db.prepare('DELETE FROM cms_login_codes WHERE user_id=?').bind(target.id),forget]);return {ok:true};}
  if(parts[2]==='forget'){await db.batch([forget,db.prepare('DELETE FROM cms_sessions WHERE user_id=? AND token_hash<>?').bind(target.id,tokenHash)]);return {ok:true};}
  bad(404,'요청을 찾을 수 없습니다.');
 }
