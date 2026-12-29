@@ -19,13 +19,20 @@ async function api(path,options={}) {
 }
 function node(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
 function bind(id,fn){$(id).addEventListener('click',()=>Promise.resolve().then(fn).catch(e=>notice(e.message,true)));}
-function signedIn(user){state.user=user;$('account-name').textContent=user.name+' · '+(user.role==='admin'?'관리자':'직원');$('account-nav').hidden=false;$('users-tab').hidden=user.role!=='admin';$('naver-tab').hidden=user.role!=='admin';$('counsel-tab').hidden=user.role!=='admin';$('clips-tab').hidden=user.role!=='admin';$('season-tab').hidden=user.role!=='admin';$('reels-tab').hidden=false;$('blog-analysis-tab').hidden=false;$('trash-view').hidden=user.role!=='admin';$('trash-filter').hidden=user.role!=='admin';if(user.role!=='admin'&&$('status-filter').value==='trash')$('status-filter').value='';$('list-title').textContent=user.role==='admin'?'전체 직원의 글':'내가 작성한 글';loadStudentsMenu(user);loadOwnerLink(user);loadInternalPages(user);}
+function signedIn(user){state.user=user;$('account-name').textContent=user.name+' · '+(user.role==='admin'?'관리자':'직원');$('account-nav').hidden=false;$('users-tab').hidden=user.role!=='admin';$('naver-tab').hidden=user.role!=='admin';$('counsel-tab').hidden=user.role!=='admin';$('clips-tab').hidden=user.role!=='admin';$('season-tab').hidden=user.role!=='admin';$('reels-tab').hidden=false;$('blog-analysis-tab').hidden=false;$('trash-view').hidden=user.role!=='admin';$('trash-filter').hidden=user.role!=='admin';if(user.role!=='admin'&&$('status-filter').value==='trash')$('status-filter').value='';$('list-title').textContent=user.role==='admin'?'전체 직원의 글':'내가 작성한 글';loadStudentsMenu(user);loadOwnerLink(user);loadSecurityMenu(user);loadInternalPages(user);}
 // 대표 계정에만 서버가 링크를 준다. 다른 계정에는 메뉴를 만들지 않는다.
 async function loadOwnerLink(user){
  $('owner-tab')?.remove();if(user.role!=='admin'||user.mustChange)return;
  let link;try{link=(await api('owner-link')).link;}catch{return;}
  if(!link||state.user!==user||$('owner-tab'))return;
  const a=node('a',link.label+' ↗','button');a.id='owner-tab';a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='margin-left:0;min-height:44px;padding:9px 14px;border-radius:6px';$('season-tab').after(a);
+}
+// 로그인 보안 메뉴는 대표 계정에만 만든다.
+async function loadSecurityMenu(user){
+ $('security-link')?.remove();if(user.role!=='admin'||user.mustChange)return;
+ try{if(!(await api('security/menu')).show)return;}catch{return;}
+ if(state.user!==user||$('security-link'))return;
+ const a=node('a','로그인 보안');a.id='security-link';a.href='/admin/security.html';$('password-button').before(a);
 }
 // 수속 관리 메뉴는 대표와 담당자로 연결된 직원에게만 만든다.
 async function loadStudentsMenu(user){
@@ -53,8 +60,17 @@ async function boot(){
   catch(e){if(e.status===401){authView();notice();}else throw e;}
  }catch(e){notice(e.message,true);}
 }
-function authView(){show('auth');$('account-nav').hidden=true;$('first-admin').hidden=!state.setup;$('setup-token').required=state.setup;$('setup-name').required=state.setup;$('auth-kicker').textContent=state.setup?'첫 관리자 만들기':'직원 로그인';$('auth-title').textContent=state.setup?'첫 관리자 계정을 만들어 주세요.':'오늘의 이야기를 기록해 주세요.';$('auth-submit').textContent=state.setup?'관리자 만들고 시작하기':'로그인';$('auth-help').textContent=state.setup?'한 번만 설정합니다. 직원은 로그인한 뒤 ‘직원 계정’에서 추가합니다.':'계정이 없거나 비밀번호를 잊으셨다면 관리자에게 요청해 주세요.';}
-$('auth-form').addEventListener('submit',async event=>{event.preventDefault();$('auth-submit').disabled=true;try{const data=await api(state.setup?'setup':'login',{method:'POST',body:{email:$('email').value,password:$('password').value,name:$('setup-name').value,setupToken:$('setup-token').value}});$('password').value='';$('setup-token').value='';$('replacement-key').value='';$('replacement-key-area').hidden=true;state.setup=false;signedIn(data.user);notice();if(data.user.mustChange)show('password-view');else await enterWorkspace();}catch(e){notice(e.message,true);}finally{$('auth-submit').disabled=false;}});
+// 비밀번호 다음 단계: 메일로 온 인증번호
+let challenge='';
+function codeView(data){challenge=data?.challenge||'';$('auth-form').hidden=!!data;$('code-form').hidden=!data;$('login-code').value='';$('login-remember').checked=false;if(!data)return;
+ $('auth-title').textContent='메일로 온 인증번호를 넣어 주세요.';$('auth-help').textContent='메일이 보이지 않으면 스팸함을 확인해 주세요. 그래도 없으면 관리자에게 요청해 주세요.';
+ $('code-info').textContent=data.sent?`${data.sentTo} 주소로 보냈습니다. ${data.minutes}분 안에 넣어 주세요.`:'인증 메일을 보내지 못했습니다. "번호 다시 받기"를 누르거나 복구 번호를 넣어 주세요.';$('login-code').focus();}
+async function entered(user){state.setup=false;signedIn(user);notice();if(user.mustChange)show('password-view');else await enterWorkspace();}
+$('code-form').addEventListener('submit',async event=>{event.preventDefault();$('code-submit').disabled=true;try{const data=await api('login/code',{method:'POST',body:{challenge,code:$('login-code').value,remember:$('login-remember').checked}});codeView(null);await entered(data.user);}catch(e){if(/처음부터/.test(e.message))authView();notice(e.message,true);$('login-code').value='';}finally{$('code-submit').disabled=false;}});
+bind('code-resend',async()=>{const data=await api('login/resend',{method:'POST',body:{challenge}});if(!data.sent)throw new Error('인증 메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.');$('login-code').value='';notice('새 번호를 보냈습니다. 먼저 온 번호는 쓸 수 없습니다.');});
+bind('code-back',()=>{authView();notice();});
+function authView(){codeView(null);show('auth');$('account-nav').hidden=true;$('first-admin').hidden=!state.setup;$('setup-token').required=state.setup;$('setup-name').required=state.setup;$('auth-kicker').textContent=state.setup?'첫 관리자 만들기':'직원 로그인';$('auth-title').textContent=state.setup?'첫 관리자 계정을 만들어 주세요.':'오늘의 이야기를 기록해 주세요.';$('auth-submit').textContent=state.setup?'관리자 만들고 시작하기':'로그인';$('auth-help').textContent=state.setup?'한 번만 설정합니다. 직원은 로그인한 뒤 ‘직원 계정’에서 추가합니다.':'계정이 없거나 비밀번호를 잊으셨다면 관리자에게 요청해 주세요.';}
+$('auth-form').addEventListener('submit',async event=>{event.preventDefault();$('auth-submit').disabled=true;try{const data=await api(state.setup?'setup':'login',{method:'POST',body:{email:$('email').value,password:$('password').value,name:$('setup-name').value,setupToken:$('setup-token').value}});$('password').value='';$('setup-token').value='';$('replacement-key').value='';$('replacement-key-area').hidden=true;if(data.step==='code'){codeView(data);notice();return;}await entered(data.user);}catch(e){notice(e.message,true);}finally{$('auth-submit').disabled=false;}});
 bind('generate-key',()=>{$('generated-key').value=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');$('generated-key').focus();$('generated-key').select();notice('설정키를 선택했습니다. Cloudflare의 암호화된 CMS_SETUP_TOKEN 값에 붙여넣어 주세요. 이 화면에는 따로 저장되지 않습니다.');});
 bind('replace-setup-key',()=>{
  if(!state.setup)throw new Error('첫 관리자 등록 단계에서만 사용할 수 있습니다.');

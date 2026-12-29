@@ -8,6 +8,7 @@ import {pilotReview,CODEX_REVIEWER} from './reviewed-pilots.js';
 import {naverAdmin} from './naver-api.js';
 import {internalPages} from './internal-pages.js';
 import {studentsAdmin,studentScope} from './students.js';
+import {beginLogin,resendCode,finishLogin,loginSecurity} from './login-code.js';
 import {submitCounsel,counselAdmin} from './counsel.js';
 import {clipsAdmin} from './clips.js';
 import {seasonAdmin} from './season.js';
@@ -23,6 +24,8 @@ const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{stat
 const local=(r,e)=>e.CMS_LOCAL_DEV==='true'&&['localhost','127.0.0.1'].includes(new URL(r.url).hostname);
 const cookieName=(r,e)=>local(r,e)?'cms_session':'__Host-cms_session';
 const cookie=(r,e,token,clear=false)=>`${cookieName(r,e)}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${clear?0:28800}${local(r,e)?'':'; Secure'}`;
+const deviceName=(r,e)=>local(r,e)?'cms_device':'__Host-cms_device';
+const deviceToken=(r,e)=>r.headers.get('Cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(deviceName(r,e)+'='))?.split('=')[1]||'';
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
 function equal(a,b){if(typeof a!=='string'||typeof b!=='string')return false;let d=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0;}
 async function hash(text){return b64(await crypto.subtle.digest('SHA-256',encoder.encode(text)));}
@@ -120,7 +123,18 @@ export async function handleCMS(context){
    const given=typeof b.password==='string'&&b.password.length<=128?b.password:'';
    const hashed=await passwordHash(given,u?.password_salt||'no-user-salt');
    if(!u||!equal(hashed,u.password_hash))fail(401,'이메일 또는 비밀번호가 일치하지 않습니다.');
-   await db.prepare('DELETE FROM cms_attempts WHERE key=?').bind(accountKey).run();return loginResponse(request,env,u);
+   await db.prepare('DELETE FROM cms_attempts WHERE key=?').bind(accountKey).run();
+   try{const next=await beginLogin(env,db,request,u,deviceToken(request,env),(key,n)=>rateLimit(request,db,key,n,false));return next?json(next):loginResponse(request,env,u);}
+   catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
+  }
+  if((path==='login/code'||path==='login/resend')&&request.method==='POST'){
+   await rateLimit(request,db,'login-code');const b=await bodyOf(request);
+   try{
+    if(path==='login/resend')return json(await resendCode(env,db,request,b,(key,n)=>rateLimit(request,db,key,n,false)));
+    const done=await finishLogin(db,request,b),res=await loginResponse(request,env,done.user);
+    if(done.token)res.headers.append('Set-Cookie',`${deviceName(request,env)}=${done.token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${done.maxAge}${local(request,env)?'':'; Secure'}`);
+    return res;
+   }catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
   }
   const {user,tokenHash}=await session(request,env);
   if(path==='me'&&request.method==='GET')return json({user:publicUser(user)});
@@ -131,6 +145,14 @@ export async function handleCMS(context){
   }
   if(user.must_change)fail(403,'처음 받은 임시 비밀번호를 변경해 주세요.');
   if(path==='owner-link'&&request.method==='GET')return json({link:ownerLink(user,env)});
+  if(path==='security/menu'&&request.method==='GET')return json({show:isOwner(user,env)});
+  if(parts[0]==='security'){
+   // 로그인 보안: 대표 계정(OWNER_LINK_EMAIL)만
+   if(!isOwner(user,env))fail(403,'대표 계정만 사용할 수 있습니다.');
+   const check=async p=>{const key=await rateLimit(request,db,'security:'+user.id,8,false);if(!equal(await passwordHash(typeof p==='string'&&p.length<=128?p:'',user.password_salt),user.password_hash))fail(400,'현재 비밀번호가 일치하지 않습니다.');await db.prepare('DELETE FROM cms_attempts WHERE key=?').bind(key).run();};
+   try{return json(await loginSecurity(env,db,parts,request.method,request.method==='GET'?null:await bodyOf(request),user,tokenHash,check));}
+   catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
+  }
   if(path==='students/menu'&&request.method==='GET')return json({show:!!await studentScope(db,user,isOwner(user,env))});
   if(parts[0]==='students'){
    // 수속 관리: 대표 계정(OWNER_LINK_EMAIL)은 전체, 담당자로 연결된 직원은 자기 학생만
