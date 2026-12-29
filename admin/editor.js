@@ -37,9 +37,9 @@ async function loadSecurityMenu(user){
 // 수속 관리 메뉴는 대표와 담당자로 연결된 직원에게만 만든다.
 async function loadStudentsMenu(user){
  $('students-tab')?.remove();if(user.mustChange)return;
- try{if(!(await api('students/menu')).show)return;}catch{return;}
+ let menu;try{menu=await api('students/menu');if(!menu.show)return;}catch{return;}
  if(state.user!==user||$('students-tab'))return;
- const a=node('a','수속 관리','button');a.id='students-tab';a.href='/admin/students.html';a.style.cssText='margin-left:0;min-height:44px;padding:9px 14px;border-radius:6px';$('season-tab').after(a);
+ const a=node('a','수속 관리'+(menu.waiting?` (챙길 학생 ${menu.waiting}명)`:''),'button');a.id='students-tab';a.href='/admin/students.html';a.style.cssText='margin-left:0;min-height:44px;padding:9px 14px;border-radius:6px';$('season-tab').after(a);
 }
 // 로그인한 모든 직원에게 보이는 업무 안내 페이지. 이름과 내용은 서버(DB)에만 있다.
 async function loadInternalPages(user){

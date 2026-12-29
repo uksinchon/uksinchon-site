@@ -7,7 +7,7 @@ import {syncNaver,importedItem,guardNaverPublish,readSource} from './naver.js';
 import {pilotReview,CODEX_REVIEWER} from './reviewed-pilots.js';
 import {naverAdmin} from './naver-api.js';
 import {internalPages} from './internal-pages.js';
-import {studentsAdmin,studentScope} from './students.js';
+import {studentsAdmin,studentScope,studentsWaiting} from './students.js';
 import {beginLogin,resendCode,finishLogin,loginSecurity} from './login-code.js';
 import {submitCounsel,counselAdmin} from './counsel.js';
 import {clipsAdmin} from './clips.js';
@@ -153,7 +153,7 @@ export async function handleCMS(context){
    try{return json(await loginSecurity(env,db,parts,request.method,request.method==='GET'?null:await bodyOf(request),user,tokenHash,check));}
    catch(e){if(e instanceof Failure)throw e;if(e.status)fail(e.status,e.message);throw e;}
   }
-  if(path==='students/menu'&&request.method==='GET')return json({show:!!await studentScope(db,user,isOwner(user,env))});
+  if(path==='students/menu'&&request.method==='GET'){const scope=await studentScope(db,user,isOwner(user,env));return json(scope?{show:true,waiting:await studentsWaiting(db,scope)}:{show:false});}
   if(parts[0]==='students'){
    // 수속 관리: 대표 계정(OWNER_LINK_EMAIL)은 전체, 담당자로 연결된 직원은 자기 학생만
    const scope=await studentScope(db,user,isOwner(user,env));if(!scope)fail(403,'수속 담당으로 연결된 계정이 아닙니다. 대표님께 요청해 주세요.');
